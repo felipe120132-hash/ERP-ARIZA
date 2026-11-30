@@ -30,6 +30,125 @@ const categorias = [
   "Hamsters",
 ];
 const origenes = ["Nacional", "Importado"];
+
+function normalizarTexto(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function perteneceAFamiliaCategoria(
+  categoriaProducto: string,
+  categoriaSeleccionada: string,
+): boolean {
+  const prod = normalizarTexto(categoriaProducto);
+  const sel = normalizarTexto(categoriaSeleccionada);
+  if (!prod || !sel) return false;
+  if (prod === sel) return true;
+  if (sel === "liquidos") return prod.includes("liquid");
+  if (sel === "comida") return prod.includes("comida") || prod.includes("aliment");
+  if (sel === "accesorios") return prod.includes("accesorio");
+  if (sel === "equipos") return prod.includes("equipo");
+  if (sel === "plantas") return prod.includes("planta");
+  if (sel === "hamsters") return prod.includes("hamster");
+  return false;
+}
+
+function baseInicialPorCategoria(categoriaSeleccionada: string): number {
+  const sel = normalizarTexto(categoriaSeleccionada);
+  if (sel.includes("liquid")) return 100;
+  if (sel.includes("comida") || sel.includes("aliment")) return 200;
+  if (sel.includes("accesorio")) return 300;
+  if (sel.includes("equipo")) return 400;
+  if (sel.includes("planta")) return 500;
+  if (sel.includes("hamster")) return 600;
+  return 700;
+}
+
+function calcularSiguienteSkuPorCategoria(
+  categoria: string,
+  catalogo: Producto[],
+): { sku: string; ultimoSku: string | null } {
+  const used = new Set(catalogo.map((p) => p.sku.trim().toUpperCase()));
+  const delGrupo = catalogo.filter((p) =>
+    perteneceAFamiliaCategoria(p.categoria, categoria),
+  );
+
+  const series = new Map<
+    string,
+    {
+      rawPrefix: string;
+      count: number;
+      maxNum: number;
+      padWidth: number;
+      hasLeadingZero: boolean;
+      ultimoSku: string;
+    }
+  >();
+
+  for (const prod of delGrupo) {
+    const raw = prod.sku.trim();
+    const match = raw.match(/^(.*?)(\d+)$/);
+    if (!match) continue;
+    const rawPrefix = match[1];
+    const digits = match[2];
+    const num = Number(digits);
+    if (!Number.isSafeInteger(num)) continue;
+
+    const keyPrefix = rawPrefix.toUpperCase();
+    const prev = series.get(keyPrefix);
+    const hasZero = digits.length > 1 && digits.startsWith("0");
+
+    if (!prev) {
+      series.set(keyPrefix, {
+        rawPrefix,
+        count: 1,
+        maxNum: num,
+        padWidth: hasZero ? digits.length : 0,
+        hasLeadingZero: hasZero,
+        ultimoSku: raw,
+      });
+    } else {
+      prev.count += 1;
+      if (hasZero && digits.length > prev.padWidth) {
+        prev.padWidth = digits.length;
+        prev.hasLeadingZero = true;
+      }
+      if (num >= prev.maxNum) {
+        prev.maxNum = num;
+        prev.rawPrefix = rawPrefix;
+        prev.ultimoSku = raw;
+      }
+    }
+  }
+
+  if (series.size > 0) {
+    const best = [...series.values()].sort(
+      (a, b) => b.count - a.count || b.maxNum - a.maxNum,
+    )[0];
+    let nextNum = best.maxNum + 1;
+    const buildCandidate = (n: number) => {
+      const numStr = best.hasLeadingZero
+        ? String(n).padStart(best.padWidth, "0")
+        : String(n);
+      return `${best.rawPrefix}${numStr}`;
+    };
+    let candidate = buildCandidate(nextNum);
+    while (used.has(candidate.toUpperCase())) {
+      nextNum += 1;
+      candidate = buildCandidate(nextNum);
+    }
+    return { sku: candidate, ultimoSku: best.ultimoSku };
+  }
+
+  let fallbackNum = baseInicialPorCategoria(categoria);
+  while (used.has(String(fallbackNum))) {
+    fallbackNum += 1;
+  }
+  return { sku: String(fallbackNum), ultimoSku: null };
+}
 type Form = Omit<
   DatosProducto,
   "precio_tienda" | "precio_distribuidor" | "stock_minimo"
@@ -101,7 +220,34 @@ function Editor({ id }: { id?: string }) {
     [ack, setAck] = useState(false);
   const lock = useRef(false);
   const [initialQuantity, setInitialQuantity] = useState("0");
+  const [catalogoExistente, setCatalogoExistente] = useState<Producto[]>([]);
+  const [skuManual, setSkuManual] = useState(false);
   const initialMovementKey = useRef(crypto.randomUUID());
+
+  useEffect(() => {
+    if (id) return;
+    let live = true;
+    productosService
+      .listarProductos()
+      .then((res) => {
+        if (live && res.data) {
+          setCatalogoExistente(res.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [id]);
+
+  useEffect(() => {
+    if (id || !form.categoria || skuManual || pending) return;
+    const { sku: sugerido } = calcularSiguienteSkuPorCategoria(
+      form.categoria,
+      catalogoExistente,
+    );
+    setForm((prev) => (prev.sku === sugerido ? prev : { ...prev, sku: sugerido }));
+  }, [id, form.categoria, catalogoExistente, skuManual, pending]);
   async function finishCreation(p: Producto, value: Pending) {
     const movement = value.initialMovement;
     if (!movement) {
@@ -461,55 +607,143 @@ function Editor({ id }: { id?: string }) {
                 disabled={busy || !!pending}
                 className="client-editor-fields"
               >
-                {(
-                  [
-                    ["sku", "SKU"],
-                    ["nombre", "Nombre del producto"],
-                  ] as const
-                ).map(([name, label]) => (
-                  <div key={name}>
-                    <Label htmlFor={`producto-${name}`}>{label}</Label>
-                    <Input
-                      id={`producto-${name}`}
-                      value={form[name] ?? ""}
-                      required
-                      maxLength={name === "nombre" ? 200 : 100}
-                      onChange={(e) => change(name, e.target.value)}
-                    />
-                  </div>
-                ))}
-                {(
-                  [
-                    ["categoria", "Categoría", categorias],
-                    ["origen", "Origen", origenes],
-                  ] as const
-                ).map(([name, label, options]) => (
-                  <div key={name}>
-                    <Label htmlFor={`producto-${name}`}>{label}</Label>
-                    <select
-                      id={`producto-${name}`}
-                      value={form[name] ?? ""}
-                      required={!id || !!form[name]}
-                      onChange={(e) => change(name, e.target.value || null)}
-                    >
-                      <option value="" disabled>
-                        Seleccionar {label.toLowerCase()}
-                      </option>
-                      {product &&
-                        form[name] &&
-                        !options.includes(form[name]!) && (
-                          <option value={form[name]!}>
-                            {form[name]} (valor actual)
-                          </option>
-                        )}
-                      {options.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
+                <div>
+                  <Label htmlFor="producto-categoria">Categoría</Label>
+                  <select
+                    id="producto-categoria"
+                    value={form.categoria ?? ""}
+                    required={!id || !!form.categoria}
+                    onChange={(e) => {
+                      const nuevaCat = e.target.value || "";
+                      change("categoria", nuevaCat);
+                      if (!id && nuevaCat && !skuManual) {
+                        const { sku: sugerido } =
+                          calcularSiguienteSkuPorCategoria(
+                            nuevaCat,
+                            catalogoExistente,
+                          );
+                        setForm((prev) => ({
+                          ...prev,
+                          categoria: nuevaCat,
+                          sku: sugerido,
+                        }));
+                      }
+                    }}
+                  >
+                    <option value="" disabled>
+                      Seleccionar categoría
+                    </option>
+                    {product &&
+                      form.categoria &&
+                      !categorias.includes(form.categoria) && (
+                        <option value={form.categoria}>
+                          {form.categoria} (valor actual)
                         </option>
-                      ))}
-                    </select>
-                  </div>
-                ))}
+                      )}
+                    {categorias.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <Label htmlFor="producto-sku">SKU</Label>
+                  <Input
+                    id="producto-sku"
+                    value={form.sku ?? ""}
+                    required
+                    maxLength={100}
+                    placeholder={
+                      !id && !form.categoria
+                        ? "Selecciona primero una categoría…"
+                        : undefined
+                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (!id) {
+                        setSkuManual(val.trim() !== "");
+                      }
+                      change("sku", val);
+                    }}
+                  />
+                  {!id && form.categoria && (() => {
+                    const sugerencia = calcularSiguienteSkuPorCategoria(
+                      form.categoria,
+                      catalogoExistente,
+                    );
+                    return (
+                      <p className="catalog-footnote">
+                        {!skuManual ? (
+                          <>
+                            Código consecutivo automático para{" "}
+                            <strong>{form.categoria}</strong>
+                            {sugerencia.ultimoSku
+                              ? ` (sigue después de ${sugerencia.ultimoSku})`
+                              : ""}
+                            .
+                          </>
+                        ) : (
+                          <>
+                            SKU manual.{" "}
+                            <button
+                              type="button"
+                              style={{
+                                color: "#0066cc",
+                                textDecoration: "underline",
+                                background: "transparent",
+                                border: 0,
+                                padding: 0,
+                                fontSize: "inherit",
+                              }}
+                              onClick={() => {
+                                setSkuManual(false);
+                                change("sku", sugerencia.sku);
+                              }}
+                            >
+                              Usar consecutivo automático ({sugerencia.sku})
+                            </button>
+                          </>
+                        )}
+                      </p>
+                    );
+                  })()}
+                </div>
+                <div>
+                  <Label htmlFor="producto-nombre">Nombre del producto</Label>
+                  <Input
+                    id="producto-nombre"
+                    value={form.nombre ?? ""}
+                    required
+                    maxLength={200}
+                    onChange={(e) => change("nombre", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="producto-origen">Origen</Label>
+                  <select
+                    id="producto-origen"
+                    value={form.origen ?? ""}
+                    required={!id || !!form.origen}
+                    onChange={(e) => change("origen", e.target.value || null)}
+                  >
+                    <option value="" disabled>
+                      Seleccionar origen
+                    </option>
+                    {product &&
+                      form.origen &&
+                      !origenes.includes(form.origen) && (
+                        <option value={form.origen}>
+                          {form.origen} (valor actual)
+                        </option>
+                      )}
+                    {origenes.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 {!id && (
                   <div>
                     <Label htmlFor="producto-cantidad-inicial">
