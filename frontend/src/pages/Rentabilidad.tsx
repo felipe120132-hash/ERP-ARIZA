@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Eye, Pencil, Plus, RefreshCw } from "lucide-react";
+import { Check, Eye, Pencil, Plus, RefreshCw, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import ModulePending from "./ModulePending";
 import { Button } from "@/components/ui/button";
@@ -83,14 +83,25 @@ function RentabilidadAdmin() {
   const [selectedSale, setSelectedSale] =
     useState<RentabilidadVentaItem | null>(null);
 
+  // Edición rápida en línea de costos (varios productos a la vez)
+  const [draftCostos, setDraftCostos] = useState<Record<string, string>>({});
+  const [bulkSaving, setBulkSaving] = useState(false);
+  const [bulkNotice, setBulkNotice] = useState<string | null>(null);
+  const [bulkError, setBulkError] = useState<string | null>(null);
+  const loadedMonthRef = useRef<string>("");
+
   useEffect(() => {
     let live = true;
-    setLoading(true);
+    const isNewMonth = loadedMonthRef.current !== month;
+    if (isNewMonth || !data) {
+      setLoading(true);
+    }
     setError(null);
     rentabilidadService
       .obtenerRentabilidadPeriodo(month)
       .then((res) => {
         if (!live) return;
+        loadedMonthRef.current = month;
         setData(res.data);
         setError(res.error);
         setLoading(false);
@@ -103,12 +114,108 @@ function RentabilidadAdmin() {
     return () => {
       live = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [month, attempt]);
 
   const auditCostos = rentabilidadService.obtenerAuditoriaCostos();
   const resumen = data?.resumen;
   const productos = data?.productos ?? [];
   const ventas = data?.ventas ?? [];
+
+  const dirtyIds = Object.keys(draftCostos);
+  const dirtyCount = dirtyIds.length;
+
+  function actualizarDraftCosto(item: RentabilidadProductoItem, rawVal: string) {
+    setBulkNotice(null);
+    setBulkError(null);
+    const trimmed = rawVal.trim().replace(",", ".");
+    const originalStr =
+      item.costo_llegada !== null ? String(item.costo_llegada) : "";
+
+    setDraftCostos((prev) => {
+      const next = { ...prev };
+      if (
+        trimmed === originalStr ||
+        (trimmed !== "" &&
+          item.costo_llegada !== null &&
+          Number.isFinite(Number(trimmed)) &&
+          Number(trimmed) === item.costo_llegada)
+      ) {
+        delete next[item.producto.id];
+      } else {
+        next[item.producto.id] = rawVal;
+      }
+      return next;
+    });
+  }
+
+  async function guardarCambiosEnLinea() {
+    if (bulkSaving || dirtyCount === 0) return;
+    setBulkNotice(null);
+    setBulkError(null);
+
+    const prodMap = new Map(productos.map((p) => [p.producto.id, p]));
+    const cambios: Array<{
+      productoId: string;
+      costoLlegada: number;
+      costoAnterior: number | null;
+    }> = [];
+
+    for (const pid of dirtyIds) {
+      const raw = (draftCostos[pid] ?? "").trim().replace(",", ".");
+      const num = raw === "" ? NaN : Number(raw);
+      const refItem = prodMap.get(pid);
+      const labelProd = refItem?.producto.nombre ?? pid;
+
+      if (raw === "" || !Number.isFinite(num) || num < 0) {
+        setBulkError(
+          `Revisa el costo de «${labelProd}»: escribe un número válido mayor o igual a 0.`,
+        );
+        return;
+      }
+      if (Math.abs(num * 100 - Math.round(num * 100)) >= 0.0001) {
+        setBulkError(
+          `El costo de «${labelProd}» admite como máximo dos decimales.`,
+        );
+        return;
+      }
+
+      cambios.push({
+        productoId: pid,
+        costoLlegada: num,
+        costoAnterior: refItem?.costo_llegada ?? null,
+      });
+    }
+
+    setBulkSaving(true);
+    const { guardados, errores } =
+      await rentabilidadService.guardarCostosEnLote(cambios);
+    setBulkSaving(false);
+
+    if (guardados.length > 0) {
+      const savedSet = new Set(guardados.map((g) => g.producto_id));
+      setDraftCostos((prev) => {
+        const next = { ...prev };
+        for (const idSaved of savedSet) {
+          delete next[idSaved];
+        }
+        return next;
+      });
+      setAttempt((x) => x + 1);
+    }
+
+    if (errores.length > 0) {
+      setBulkError(
+        `Se guardaron ${guardados.length} costos, pero fallaron ${errores.length}: ${errores[0].error}`,
+      );
+    } else {
+      setBulkNotice(
+        guardados.length === 1
+          ? "Se actualizó el costo de 1 producto."
+          : `Se actualizaron los costos de ${guardados.length} productos.`,
+      );
+    }
+  }
 
   const setTab = (vista: "productos" | "ventas") => {
     const next: Record<string, string> = { mes: month };
@@ -384,6 +491,59 @@ function RentabilidadAdmin() {
             </select>
           </div>
 
+          {bulkNotice && (
+            <div className="order-success" role="status" style={{ margin: "0 24px 16px" }}>
+              <Check size={16} />
+              <span>{bulkNotice}</span>
+            </div>
+          )}
+
+          {bulkError && (
+            <p className="error-box" role="alert" style={{ margin: "0 24px 16px" }}>
+              {bulkError}
+            </p>
+          )}
+
+          {dirtyCount > 0 && (
+            <div className="bulk-costos-bar" role="region" aria-label="Cambios rápidos de costos">
+              <span>
+                <strong>
+                  {dirtyCount}{" "}
+                  {dirtyCount === 1
+                    ? "producto modificado"
+                    : "productos modificados"}
+                </strong>{" "}
+                en la tabla
+              </span>
+              <div className="bulk-costos-actions">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={bulkSaving}
+                  onClick={() => {
+                    setDraftCostos({});
+                    setBulkError(null);
+                  }}
+                >
+                  <X size={14} />
+                  Descartar
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={bulkSaving}
+                  onClick={() => void guardarCambiosEnLinea()}
+                >
+                  <Check size={15} />
+                  {bulkSaving
+                    ? "Guardando…"
+                    : `Guardar cambios (${dirtyCount})`}
+                </Button>
+              </div>
+            </div>
+          )}
+
           {!productosFiltrados.length ? (
             <div className="empty-state">
               <h3>No hay productos para mostrar</h3>
@@ -408,8 +568,66 @@ function RentabilidadAdmin() {
                       .slice((visibleProdPage - 1) * 15, visibleProdPage * 15)
                       .map((item) => {
                         const audit = auditCostos[item.producto.id];
+                        const hasDraft = Object.prototype.hasOwnProperty.call(
+                          draftCostos,
+                          item.producto.id,
+                        );
+                        const inputValue = hasDraft
+                          ? draftCostos[item.producto.id]
+                          : item.costo_llegada !== null
+                            ? String(item.costo_llegada)
+                            : "";
+                        const parsedDraft =
+                          inputValue.trim() === ""
+                            ? NaN
+                            : Number(inputValue.trim().replace(",", "."));
+                        const effectiveCost =
+                          hasDraft &&
+                          Number.isFinite(parsedDraft) &&
+                          parsedDraft >= 0
+                            ? parsedDraft
+                            : !hasDraft
+                              ? item.costo_llegada
+                              : null;
+
+                        const effGananciaTienda =
+                          effectiveCost !== null
+                            ? roundMoney(
+                                item.producto.precio_tienda - effectiveCost,
+                              )
+                            : null;
+                        const effMargenTienda =
+                          effGananciaTienda !== null &&
+                          item.producto.precio_tienda > 0
+                            ? roundMoney(
+                                (effGananciaTienda /
+                                  item.producto.precio_tienda) *
+                                  100,
+                              )
+                            : null;
+
+                        const effGananciaDist =
+                          effectiveCost !== null
+                            ? roundMoney(
+                                item.producto.precio_distribuidor -
+                                  effectiveCost,
+                              )
+                            : null;
+                        const effMargenDist =
+                          effGananciaDist !== null &&
+                          item.producto.precio_distribuidor > 0
+                            ? roundMoney(
+                                (effGananciaDist /
+                                  item.producto.precio_distribuidor) *
+                                  100,
+                              )
+                            : null;
+
                         return (
-                          <tr key={item.producto.id}>
+                          <tr
+                            key={item.producto.id}
+                            className={hasDraft ? "row-dirty" : undefined}
+                          >
                             <td className="rentabilidad-card-head">
                               <strong>{item.producto.nombre}</strong>
                               <small className="muted block">
@@ -435,13 +653,44 @@ function RentabilidadAdmin() {
                               )}
                             </td>
                             <td data-label="Precio de llegada">
-                              {item.costo_llegada === null ? (
-                                <span className="inventory-state amarillo">
-                                  Sin registrar
-                                </span>
-                              ) : (
-                                <strong>{formatCOP(item.costo_llegada)}</strong>
-                              )}
+                              <div className="inline-costo-wrap">
+                                <div className="inline-costo-input-box">
+                                  <span>$</span>
+                                  <input
+                                    type="number"
+                                    inputMode="decimal"
+                                    min="0"
+                                    step="0.01"
+                                    className="inline-costo-input"
+                                    aria-label={`Precio de llegada rápido de ${item.producto.nombre}`}
+                                    placeholder="Sin registrar"
+                                    value={inputValue}
+                                    disabled={bulkSaving}
+                                    onChange={(e) =>
+                                      actualizarDraftCosto(item, e.target.value)
+                                    }
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter" && dirtyCount > 0) {
+                                        e.preventDefault();
+                                        void guardarCambiosEnLinea();
+                                      }
+                                    }}
+                                  />
+                                </div>
+                                {hasDraft ? (
+                                  <small className="inline-costo-dirty-tag">
+                                    Sin guardar
+                                  </small>
+                                ) : item.costo_llegada !== null ? (
+                                  <small className="muted">
+                                    {formatCOP(item.costo_llegada)}
+                                  </small>
+                                ) : (
+                                  <small className="muted">
+                                    Escribe para registrar
+                                  </small>
+                                )}
+                              </div>
                             </td>
                             <td data-label="Venta Tienda / Ganancia">
                               <div className="profit-cell">
@@ -449,11 +698,11 @@ function RentabilidadAdmin() {
                                   Venta: {formatCOP(item.producto.precio_tienda)}
                                 </span>
                                 <span
-                                  className={profitClass(item.ganancia_tienda)}
+                                  className={profitClass(effGananciaTienda)}
                                 >
-                                  {item.ganancia_tienda === null
+                                  {effGananciaTienda === null
                                     ? "Define costo para ver ganancia"
-                                    : `${item.ganancia_tienda >= 0 ? "+" : ""}${formatCOP(item.ganancia_tienda)} (${formatPct(item.margen_tienda_pct)})`}
+                                    : `${effGananciaTienda >= 0 ? "+" : ""}${formatCOP(effGananciaTienda)} (${formatPct(effMargenTienda)})`}
                                 </span>
                               </div>
                             </td>
@@ -464,13 +713,11 @@ function RentabilidadAdmin() {
                                   {formatCOP(item.producto.precio_distribuidor)}
                                 </span>
                                 <span
-                                  className={profitClass(
-                                    item.ganancia_distribuidor,
-                                  )}
+                                  className={profitClass(effGananciaDist)}
                                 >
-                                  {item.ganancia_distribuidor === null
+                                  {effGananciaDist === null
                                     ? "Define costo para ver ganancia"
-                                    : `${item.ganancia_distribuidor >= 0 ? "+" : ""}${formatCOP(item.ganancia_distribuidor)} (${formatPct(item.margen_distribuidor_pct)})`}
+                                    : `${effGananciaDist >= 0 ? "+" : ""}${formatCOP(effGananciaDist)} (${formatPct(effMargenDist)})`}
                                 </span>
                               </div>
                             </td>

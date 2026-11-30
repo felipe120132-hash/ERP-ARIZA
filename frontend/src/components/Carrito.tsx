@@ -3,7 +3,16 @@ import { subtotalPedido } from "@/lib/subtotalPedido";
 import { formatCOP } from "@/lib/cartera";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ShoppingBag, Trash2, CheckCircle2, Eye, EyeOff, Package } from "lucide-react";
+import {
+  ShoppingBag,
+  Trash2,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Package,
+  Minus,
+  Plus,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -337,27 +346,78 @@ export default function Carrito({
                     </small>
                   )}
                   <div>
-                    <Label
-                      className="sr-only"
-                      htmlFor={`qty-${line.producto.id}`}
-                    >
-                      Cantidad de {line.producto.nombre}
-                    </Label>
-                    <Input
-                      id={`qty-${line.producto.id}`}
-                      type="number"
-                      min="1"
-                      step="1"
-                      max={product?.stock_actual}
-                      value={line.cantidad}
-                      onChange={(e) => {
-                        pedido.cantidad(line.producto.id, e.target.value);
-                        setReview(false);
-                      }}
-                    />
+                    <div className="order-qty-stepper">
+                      <button
+                        type="button"
+                        className="qty-step-btn"
+                        aria-label={`Restar unidad de ${line.producto.nombre}`}
+                        disabled={
+                          blocked ||
+                          (Number.isFinite(Number(line.cantidad)) &&
+                            Number(line.cantidad) <= 1)
+                        }
+                        onClick={() => {
+                          const curr = Number(line.cantidad);
+                          const next =
+                            !Number.isFinite(curr) || curr <= 2
+                              ? 1
+                              : roundMoney(curr - 1);
+                          pedido.cantidad(line.producto.id, String(next));
+                          setReview(false);
+                        }}
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <Label
+                        className="sr-only"
+                        htmlFor={`qty-${line.producto.id}`}
+                      >
+                        Cantidad de {line.producto.nombre}
+                      </Label>
+                      <Input
+                        id={`qty-${line.producto.id}`}
+                        type="number"
+                        min="1"
+                        step="1"
+                        max={product?.stock_actual}
+                        value={line.cantidad}
+                        onChange={(e) => {
+                          pedido.cantidad(line.producto.id, e.target.value);
+                          setReview(false);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="qty-step-btn"
+                        aria-label={`Sumar unidad de ${line.producto.nombre}`}
+                        disabled={
+                          blocked ||
+                          (!!product &&
+                            Number.isFinite(Number(line.cantidad)) &&
+                            Number(line.cantidad) >= product.stock_actual)
+                        }
+                        onClick={() => {
+                          const curr = Number(line.cantidad);
+                          const base =
+                            !Number.isFinite(curr) || curr < 0 ? 0 : curr;
+                          const rawNext = roundMoney(base + 1);
+                          const clamped = product
+                            ? Math.min(product.stock_actual, rawNext)
+                            : rawNext;
+                          pedido.cantidad(
+                            line.producto.id,
+                            String(Math.max(1, clamped)),
+                          );
+                          setReview(false);
+                        }}
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="order-line-remove"
                       aria-label={`Quitar ${line.producto.nombre}`}
                       onClick={() => {
                         pedido.quitar(line.producto.id);

@@ -237,6 +237,50 @@ export const rentabilidadService = {
   },
 
   /**
+   * Guarda múltiples precios de llegada en paralelo por lotes (edición rápida en tabla).
+   */
+  async guardarCostosEnLote(
+    cambios: Array<{
+      productoId: string;
+      costoLlegada: number;
+      costoAnterior?: number | null;
+    }>,
+  ): Promise<{
+    guardados: CostoProducto[];
+    errores: Array<{ productoId: string; error: string }>;
+  }> {
+    const guardados: CostoProducto[] = [];
+    const errores: Array<{ productoId: string; error: string }> = [];
+    const chunkSize = 6;
+
+    for (let i = 0; i < cambios.length; i += chunkSize) {
+      const batch = cambios.slice(i, i + chunkSize);
+      const results = await Promise.all(
+        batch.map(async (item) => {
+          const res = await this.guardarCostoProducto(
+            item.productoId,
+            item.costoLlegada,
+            item.costoAnterior,
+          );
+          return { item, res };
+        }),
+      );
+      for (const { item, res } of results) {
+        if (res.data) {
+          guardados.push(res.data);
+        } else {
+          errores.push({
+            productoId: item.productoId,
+            error: res.error ?? "No se pudo guardar el costo.",
+          });
+        }
+      }
+    }
+
+    return { guardados, errores };
+  },
+
+  /**
    * Obtiene el tablero consolidado de rentabilidad por producto y por venta para un mes (YYYY-MM).
    */
   async obtenerRentabilidadPeriodo(
