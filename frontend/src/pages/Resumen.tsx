@@ -9,6 +9,7 @@ import {
   Wallet,
   Files,
   BellRing,
+  Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
@@ -41,7 +42,10 @@ export default function Resumen() {
     [result, setResult] = useState<Results | null>(null),
     [loading, setLoading] = useState(true),
     [updated, setUpdated] = useState<Date | null>(null),
-    [month, setMonth] = useState(monthNow);
+    [month, setMonth] = useState(monthNow),
+    [exporting, setExporting] = useState(false),
+    [exportMsg, setExportMsg] = useState<string | null>(null),
+    [exportErr, setExportErr] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
     setLoading(true);
@@ -84,6 +88,34 @@ export default function Resumen() {
     a = result?.alertas.data,
     f = result?.finanzas?.data;
   const retry = () => setAttempt((x) => x + 1);
+  async function descargarRespaldo() {
+    if (exporting) return;
+    setExporting(true);
+    setExportMsg(null);
+    setExportErr(null);
+    try {
+      const { respaldoExcelService } = await import(
+        "@/services/respaldoExcelService"
+      );
+      const res = await respaldoExcelService.descargarRespaldoOperativo({
+        isAdmin: admin,
+        nombreUsuario: perfil?.nombre_completo,
+      });
+      if (res.error || !res.data) {
+        setExportErr(
+          res.error ?? "No pudimos generar el archivo Excel de respaldo.",
+        );
+      } else {
+        setExportMsg(
+          `Respaldo descargado: ${res.data.nombreArchivo} (${res.data.totalHojas} hojas listas para trabajar sin conexión).`,
+        );
+      }
+    } catch {
+      setExportErr("Ocurrió un error al preparar el respaldo en Excel.");
+    } finally {
+      setExporting(false);
+    }
+  }
   return (
     <>
       <div className="page-heading">
@@ -95,11 +127,31 @@ export default function Resumen() {
             prioridades de tu negocio.
           </p>
         </div>
-        <Button variant="outline" disabled={loading} onClick={retry}>
-          <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-          Actualizar resumen
-        </Button>
+        <div className="order-actions">
+          <Button
+            variant="outline"
+            disabled={exporting}
+            onClick={() => void descargarRespaldo()}
+          >
+            <Download size={16} />
+            {exporting ? "Generando Excel…" : "Descargar respaldo Excel"}
+          </Button>
+          <Button variant="outline" disabled={loading} onClick={retry}>
+            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+            Actualizar resumen
+          </Button>
+        </div>
       </div>
+      {exportMsg && (
+        <p className="order-success" role="status" style={{ marginBottom: 16 }}>
+          {exportMsg}
+        </p>
+      )}
+      {exportErr && (
+        <p className="error-box" role="alert" style={{ marginBottom: 16 }}>
+          {exportErr}
+        </p>
+      )}
       <div className="overview-hero">
         <div>
           <span className="eyebrow">DEL INVENTARIO AL CLIENTE</span>
