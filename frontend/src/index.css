@@ -4347,61 +4347,6 @@ body {
   color: #0b3c64;
   font-variant-numeric: tabular-nums;
 }
-.calendario-caja {
-  margin-bottom: 14px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid #c9dff2;
-  border-left: 4px solid #0066cc;
-  background: #f5faff;
-}
-.calendario-caja-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #deecf7;
-}
-.calendario-caja-head small {
-  display: block;
-  font-size: 10px;
-  color: #54738b;
-}
-.calendario-caja-head strong {
-  display: block;
-  font-size: 14px;
-  color: #0b3c64;
-  margin-top: 2px;
-  font-variant-numeric: tabular-nums;
-}
-.calendario-caja-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 12px;
-  margin-top: 10px;
-}
-.calendario-caja-grid small {
-  display: block;
-  font-size: 10px;
-  color: #5a778f;
-}
-.calendario-caja-grid span {
-  display: block;
-  font-size: 12px;
-  font-weight: 650;
-  color: #143653;
-  font-variant-numeric: tabular-nums;
-}
-.calendario-caja-credit {
-  display: block;
-  margin-top: 8px;
-  padding-top: 7px;
-  border-top: 1px dashed #cde0f0;
-  font-size: 11px;
-  color: #4f6e86;
-}
 .calendario-filters {
   display: flex;
   flex-wrap: wrap;
