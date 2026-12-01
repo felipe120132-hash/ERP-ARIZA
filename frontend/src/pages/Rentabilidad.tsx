@@ -1097,8 +1097,9 @@ function EditarCostoSheet({
 
   return (
     <Sheet open={!!item} onOpenChange={(open) => !open && !saving && onClose()}>
-      <SheetContent>
+      <SheetContent className="abono-sheet recordatorio-sheet">
         <SheetHeader>
+          <span className="eyebrow">RENTABILIDAD / COSTO</span>
           <SheetTitle>
             {item?.costo_llegada === null
               ? "Registrar precio de llegada"
@@ -1112,7 +1113,8 @@ function EditarCostoSheet({
         </SheetHeader>
 
         {item && (
-          <form className="finance-form" onSubmit={handleSubmit}>
+          <div className="abono-body">
+            <form className="recordatorio-form" onSubmit={handleSubmit}>
             <Label htmlFor="costo-llegada-input">
               Precio unitario de llegada (COP)
             </Label>
@@ -1217,7 +1219,7 @@ function EditarCostoSheet({
               </p>
             )}
 
-            <div className="order-actions">
+            <div className="recordatorio-actions">
               <Button
                 type="button"
                 variant="outline"
@@ -1230,7 +1232,8 @@ function EditarCostoSheet({
                 {saving ? "Guardando…" : "Guardar costo"}
               </Button>
             </div>
-          </form>
+            </form>
+          </div>
         )}
       </SheetContent>
     </Sheet>
@@ -1248,8 +1251,9 @@ function DesgloseVentaSheet({
 }) {
   return (
     <Sheet open={!!venta} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="sm:max-w-2xl overflow-y-auto">
+      <SheetContent className="abono-sheet desglose-venta-sheet">
         <SheetHeader>
+          <span className="eyebrow">RENTABILIDAD / DESGLOSE</span>
           <SheetTitle>
             {venta
               ? `Ganancia de la remisión #${venta.remision.consecutivo}`
@@ -1265,7 +1269,7 @@ function DesgloseVentaSheet({
         </SheetHeader>
 
         {venta && (
-          <div>
+          <div className="abono-body">
             <div className="venta-desglose-resumen">
               <div>
                 <small>Venta sin IVA</small>

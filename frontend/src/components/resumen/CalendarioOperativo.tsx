@@ -509,105 +509,110 @@ export default function CalendarioOperativo({
         open={modalAbierto}
         onOpenChange={(open) => !open && !guardandoForm && setModalAbierto(false)}
       >
-        <SheetContent>
+        <SheetContent className="abono-sheet recordatorio-sheet">
           <SheetHeader>
+            <span className="eyebrow">AGENDA OPERATIVA</span>
             <SheetTitle>Nuevo recordatorio</SheetTitle>
             <SheetDescription>
               Agenda un cobro, llegada de proveedor, pago o tarea importante en
               el calendario.
             </SheetDescription>
           </SheetHeader>
-          <form className="finance-form" onSubmit={guardarRecordatorio}>
-            {datos && !datos.recordatoriosDisponibles && (
-              <div className="warning-box" role="status" style={{ margin: 0 }}>
-                Para guardar recordatorios, ejecuta primero la migración{" "}
-                <code>database/migrations/011_eventos_calendario.sql</code> en
-                Supabase.
+          <div className="abono-body">
+            <form className="recordatorio-form" onSubmit={guardarRecordatorio}>
+              {datos && !datos.recordatoriosDisponibles && (
+                <div className="warning-box" role="status" style={{ margin: 0 }}>
+                  Para guardar recordatorios, ejecuta primero la migración{" "}
+                  <code>database/migrations/011_eventos_calendario.sql</code> en
+                  Supabase.
+                </div>
+              )}
+
+              <div className="recordatorio-row-2col">
+                <div className="recordatorio-field">
+                  <Label htmlFor="cal-fecha">Fecha</Label>
+                  <Input
+                    id="cal-fecha"
+                    type="date"
+                    required
+                    value={fechaForm}
+                    disabled={guardandoForm}
+                    onChange={(e) => setFechaForm(e.target.value)}
+                  />
+                </div>
+                <div className="recordatorio-field">
+                  <Label htmlFor="cal-categoria">Tipo de recordatorio</Label>
+                  <select
+                    id="cal-categoria"
+                    className="recordatorio-select"
+                    value={categoriaForm}
+                    disabled={guardandoForm}
+                    onChange={(e) =>
+                      setCategoriaForm(e.target.value as CategoriaEventoCalendario)
+                    }
+                  >
+                    {(
+                      Object.entries(etiquetaCategoriaEvento) as Array<
+                        [CategoriaEventoCalendario, string]
+                      >
+                    ).map(([val, label]) => (
+                      <option key={val} value={val}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-            )}
-            <Label htmlFor="cal-fecha">Fecha</Label>
-            <Input
-              id="cal-fecha"
-              type="date"
-              required
-              value={fechaForm}
-              disabled={guardandoForm}
-              onChange={(e) => setFechaForm(e.target.value)}
-            />
-            <Label htmlFor="cal-categoria">Tipo de recordatorio</Label>
-            <select
-              id="cal-categoria"
-              value={categoriaForm}
-              disabled={guardandoForm}
-              onChange={(e) =>
-                setCategoriaForm(e.target.value as CategoriaEventoCalendario)
-              }
-              style={{
-                height: 42,
-                borderRadius: 10,
-                border: "1px solid #dce1e7",
-                padding: "0 10px",
-                background: "#fff",
-              }}
-            >
-              {(
-                Object.entries(etiquetaCategoriaEvento) as Array<
-                  [CategoriaEventoCalendario, string]
+
+              <div className="recordatorio-field">
+                <Label htmlFor="cal-titulo">Título</Label>
+                <Input
+                  id="cal-titulo"
+                  required
+                  minLength={2}
+                  maxLength={160}
+                  placeholder="Ej. Cobrar saldo a Tienda El Sol / Llega pedido"
+                  value={tituloForm}
+                  disabled={guardandoForm}
+                  onChange={(e) => setTituloForm(e.target.value)}
+                />
+              </div>
+
+              <div className="recordatorio-field">
+                <Label htmlFor="cal-nota">Nota o detalle (opcional)</Label>
+                <textarea
+                  id="cal-nota"
+                  className="recordatorio-textarea"
+                  rows={4}
+                  maxLength={500}
+                  placeholder="Detalles adicionales…"
+                  value={notaForm}
+                  disabled={guardandoForm}
+                  onChange={(e) => setNotaForm(e.target.value)}
+                />
+              </div>
+
+              {errorForm && (
+                <p className="error-box" role="alert">
+                  {errorForm}
+                </p>
+              )}
+
+              <div className="recordatorio-actions">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={guardandoForm}
+                  onClick={() => setModalAbierto(false)}
                 >
-              ).map(([val, label]) => (
-                <option key={val} value={val}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <Label htmlFor="cal-titulo">Título</Label>
-            <Input
-              id="cal-titulo"
-              required
-              minLength={2}
-              maxLength={160}
-              placeholder="Ej. Cobrar saldo a Tienda El Sol / Llega pedido"
-              value={tituloForm}
-              disabled={guardandoForm}
-              onChange={(e) => setTituloForm(e.target.value)}
-            />
-            <Label htmlFor="cal-nota">Nota o detalle (opcional)</Label>
-            <textarea
-              id="cal-nota"
-              rows={3}
-              maxLength={500}
-              placeholder="Detalles adicionales…"
-              value={notaForm}
-              disabled={guardandoForm}
-              onChange={(e) => setNotaForm(e.target.value)}
-              style={{
-                width: "100%",
-                borderRadius: 10,
-                border: "1px solid #dce1e7",
-                padding: 10,
-                font: "inherit",
-                resize: "vertical",
-              }}
-            />
-            {errorForm && (
-              <p className="error-box" role="alert">
-                {errorForm}
-              </p>
-            )}
-            <div className="order-actions">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={guardandoForm}
-                onClick={() => setModalAbierto(false)}
-              >
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={guardandoForm}>
-                {guardandoForm ? "Guardando…" : "Guardar recordatorio"}
-              </Button>
-            </div>
-          </form>
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={guardandoForm}>
+                  {guardandoForm ? "Guardando…" : "Guardar recordatorio"}
+                </Button>
+              </div>
+            </form>
+          </div>
         </SheetContent>
       </Sheet>
     </section>

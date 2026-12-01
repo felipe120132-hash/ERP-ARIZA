@@ -4487,3 +4487,107 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Panel lateral emergente proporcionado (Recordatorios y Rentabilidad) */
+.recordatorio-sheet {
+  width: 470px !important;
+  max-width: 100vw !important;
+  padding-top: 14px !important;
+}
+.desglose-venta-sheet {
+  width: 620px !important;
+  max-width: 100vw !important;
+  padding-top: 14px !important;
+}
+.recordatorio-sheet [data-slot="sheet-header"],
+.desglose-venta-sheet [data-slot="sheet-header"] {
+  padding: 20px 28px 16px !important;
+  border-bottom: 1px solid #e6eff7;
+  margin-bottom: 4px;
+}
+.recordatorio-sheet [data-slot="sheet-title"],
+.desglose-venta-sheet [data-slot="sheet-title"] {
+  font-size: 22px !important;
+  letter-spacing: -0.5px;
+  color: #103553;
+  margin-top: 2px;
+}
+.recordatorio-sheet [data-slot="sheet-description"],
+.desglose-venta-sheet [data-slot="sheet-description"] {
+  font-size: 13px !important;
+  letter-spacing: 0 !important;
+  line-height: 1.5;
+  color: #54738b;
+}
+.recordatorio-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 8px;
+}
+.recordatorio-row-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.recordatorio-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.recordatorio-field label,
+.recordatorio-form > label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #143653;
+}
+.recordatorio-select {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid #dce1e7;
+  padding: 0 12px;
+  background: #ffffff;
+  font-size: 14px;
+  color: #143653;
+}
+.recordatorio-textarea {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #dce1e7;
+  padding: 12px 14px;
+  background: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #143653;
+  resize: vertical;
+  min-height: 96px;
+}
+.recordatorio-select:focus-visible,
+.recordatorio-textarea:focus-visible {
+  outline: 2px solid #0066cc;
+  outline-offset: 2px;
+}
+.recordatorio-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+  margin-top: 4px;
+  border-top: 1px solid #e6eff7;
+}
+.recordatorio-actions > button {
+  min-width: 115px;
+}
+@media (max-width: 520px) {
+  .recordatorio-row-2col {
+    grid-template-columns: 1fr;
+  }
+  .recordatorio-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
