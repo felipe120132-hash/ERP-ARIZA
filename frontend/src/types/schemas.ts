@@ -229,3 +229,29 @@ export const costoDetalleRemisionSchema = z.object({
   created_at: z.coerce.date(),
 });
 export type CostoDetalleRemision = z.infer<typeof costoDetalleRemisionSchema>;
+
+// ---------------------------------------------------------------------------
+// 2.14 eventos_calendario (Calendario Operativo — exclusivo ADMIN)
+// ---------------------------------------------------------------------------
+export const categoriaEventoCalendarioSchema = z.enum([
+  "COBRO",
+  "PROVEEDOR",
+  "PAGO",
+  "GENERAL",
+]);
+export type CategoriaEventoCalendario = z.infer<
+  typeof categoriaEventoCalendarioSchema
+>;
+
+export const eventoCalendarioSchema = z.object({
+  id: uuidSchema,
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  titulo: z.string(),
+  descripcion: z.string().nullable().optional(),
+  categoria: categoriaEventoCalendarioSchema,
+  completado: z.boolean(),
+  creado_por: uuidSchema.nullable().optional(),
+  created_at: z.coerce.date(),
+  updated_at: z.coerce.date().optional(),
+});
+export type EventoCalendario = z.infer<typeof eventoCalendarioSchema>;

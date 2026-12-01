@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
+import CalendarioOperativo from "@/components/resumen/CalendarioOperativo";
 import { resumenService, type CarteraResumen } from "@/services/resumenService";
 import { gastosService } from "@/services/gastosService";
 import { formatCOP } from "@/lib/cartera";
@@ -168,6 +169,7 @@ export default function Resumen() {
           retry={retry}
         />
       )}
+      {admin && <CalendarioOperativo refreshSignal={attempt} />}
       <div className="overview-grid">
         <section className="catalog-panel">
           <div className="catalog-panel-heading">
