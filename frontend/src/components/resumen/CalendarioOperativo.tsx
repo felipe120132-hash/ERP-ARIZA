@@ -375,6 +375,70 @@ export default function CalendarioOperativo({
             </div>
           </div>
 
+          {(() => {
+            const contado = resumenDia?.ventasContadoTotal ?? 0;
+            const credito = resumenDia?.ventasCreditoTotal ?? 0;
+            const ef = resumenDia?.abonosEfectivo ?? 0;
+            const tr = resumenDia?.abonosTransferencia ?? 0;
+            const bc = resumenDia?.abonosBancolombia ?? 0;
+            const ingresosCaja = contado + (resumenDia?.abonosTotal ?? 0);
+            const gastosDia = resumenDia?.gastosTotal ?? 0;
+            const balanceCaja = ingresosCaja - gastosDia;
+
+            return (
+              <div
+                className="calendario-caja"
+                aria-label="Cuadre de caja del día"
+              >
+                <div className="calendario-caja-head">
+                  <div>
+                    <span className="eyebrow">CUADRE DE CAJA DEL DÍA</span>
+                    <strong>Ingresos: {formatCOP(ingresosCaja)}</strong>
+                  </div>
+                  <div style={{ textAlign: "right" }}>
+                    <small>Balance neto (Ingresos − Gastos)</small>
+                    <strong
+                      className={
+                        balanceCaja > 0
+                          ? "profit-positive"
+                          : balanceCaja < 0
+                            ? "profit-negative"
+                            : ""
+                      }
+                    >
+                      {balanceCaja >= 0 ? "+" : ""}
+                      {formatCOP(balanceCaja)}
+                    </strong>
+                  </div>
+                </div>
+                <div className="calendario-caja-grid">
+                  <div>
+                    <small>Contado (ventas)</small>
+                    <span>{formatCOP(contado)}</span>
+                  </div>
+                  <div>
+                    <small>Abonos Efectivo</small>
+                    <span>{formatCOP(ef)}</span>
+                  </div>
+                  <div>
+                    <small>Abonos Transferencia</small>
+                    <span>{formatCOP(tr)}</span>
+                  </div>
+                  <div>
+                    <small>Abonos Bancolombia</small>
+                    <span>{formatCOP(bc)}</span>
+                  </div>
+                </div>
+                {credito > 0 && (
+                  <small className="calendario-caja-credit">
+                    Ventas a crédito (cartera, no entran a caja hoy):{" "}
+                    <strong>{formatCOP(credito)}</strong>
+                  </small>
+                )}
+              </div>
+            );
+          })()}
+
           <div className="calendario-filters" role="tablist" aria-label="Filtrar movimientos del día">
             {(
               [

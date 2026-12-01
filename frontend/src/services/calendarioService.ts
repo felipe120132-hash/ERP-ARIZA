@@ -36,8 +36,13 @@ export interface ItemCalendario {
 export interface ResumenDiaCalendario {
   fecha: string;
   ventasTotal: number;
+  ventasContadoTotal: number;
+  ventasCreditoTotal: number;
   ventasCount: number;
   abonosTotal: number;
+  abonosEfectivo: number;
+  abonosTransferencia: number;
+  abonosBancolombia: number;
   abonosCount: number;
   inventarioCount: number;
   gastosTotal: number;
@@ -140,8 +145,13 @@ function crearDiaVacio(fecha: string): ResumenDiaCalendario {
   return {
     fecha,
     ventasTotal: 0,
+    ventasContadoTotal: 0,
+    ventasCreditoTotal: 0,
     ventasCount: 0,
     abonosTotal: 0,
+    abonosEfectivo: 0,
+    abonosTransferencia: 0,
+    abonosBancolombia: 0,
     abonosCount: 0,
     inventarioCount: 0,
     gastosTotal: 0,
@@ -259,6 +269,11 @@ export const calendarioService = {
             if (rem.estado !== "ANULADA") {
               bucket.ventasTotal += rem.total;
               bucket.ventasCount += 1;
+              if (rem.tipo_pago === "CONTADO") {
+                bucket.ventasContadoTotal += rem.total;
+              } else {
+                bucket.ventasCreditoTotal += rem.total;
+              }
             }
             bucket.items.push({
               id: `venta-${rem.id}`,
@@ -291,6 +306,13 @@ export const calendarioService = {
             const bucket = getDia(diaKey);
             bucket.abonosTotal += abo.monto;
             bucket.abonosCount += 1;
+            if (abo.metodo_pago === "EFECTIVO") {
+              bucket.abonosEfectivo += abo.monto;
+            } else if (abo.metodo_pago === "TRANSFERENCIA") {
+              bucket.abonosTransferencia += abo.monto;
+            } else if (abo.metodo_pago === "BANCOLOMBIA") {
+              bucket.abonosBancolombia += abo.monto;
+            }
             bucket.items.push({
               id: `abono-${abo.id}`,
               fecha: diaKey,
