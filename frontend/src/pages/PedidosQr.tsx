@@ -30,8 +30,14 @@ import {
 } from "@/services/catalogoQrService";
 import { clientesService } from "@/services/clientesService";
 import { productosService } from "@/services/productosService";
+import { rentabilidadService } from "@/services/rentabilidadService";
 import { formatCOP } from "@/lib/cartera";
-import type { Cliente, EnlaceCatalogo, Producto } from "@/types/schemas";
+import type {
+  Cliente,
+  CostoProducto,
+  EnlaceCatalogo,
+  Producto,
+} from "@/types/schemas";
 
 function urlParaToken(token: string): string {
   return `${window.location.origin}/pedir/${token}`;
@@ -49,6 +55,7 @@ export default function PedidosQr() {
   const [enlaces, setEnlaces] = useState<EnlaceCatalogo[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [productos, setProductos] = useState<Producto[]>([]);
+  const [costos, setCostos] = useState<CostoProducto[]>([]);
   const [qrUrls, setQrUrls] = useState<Record<string, string>>({});
 
   const [loading, setLoading] = useState(true);
@@ -93,13 +100,17 @@ export default function PedidosQr() {
         : Promise.resolve({ data: [], error: null }),
       clientesService.listarClientes(),
       productosService.listarProductos(),
+      isAdmin
+        ? rentabilidadService.listarCostosProducto()
+        : Promise.resolve({ data: [], error: null }),
     ])
-      .then(([pedRes, enlRes, cliRes, prodRes]) => {
+      .then(([pedRes, enlRes, cliRes, prodRes, costosRes]) => {
         if (!live) return;
         setPedidos(pedRes.data ?? []);
         setEnlaces(enlRes.data ?? []);
         setClientes((cliRes.data ?? []).filter((c) => c.activo));
         setProductos(prodRes.data ?? []);
+        setCostos(costosRes.data ?? []);
         setError(pedRes.error ?? enlRes.error ?? null);
         setLoading(false);
       })
@@ -147,6 +158,51 @@ export default function PedidosQr() {
     () => new Map(productos.map((p) => [p.id, p])),
     [productos],
   );
+  const costoMap = useMemo(
+    () => new Map(costos.map((c) => [c.producto_id, c.costo_llegada])),
+    [costos],
+  );
+
+  const profitPreview = useMemo(() => {
+    if (!isAdmin || !reviewOrder) return null;
+    let ventaSinIva = 0;
+    let ventaCosteada = 0;
+    let costoTotal = 0;
+    let sinCostoCount = 0;
+    let lineasActivas = 0;
+
+    for (const d of reviewOrder.detalles) {
+      const qty = Math.max(0, Number(cantidades[d.producto_id] ?? d.cantidad) || 0);
+      if (qty <= 0) continue;
+      lineasActivas += 1;
+      const sub = d.precio_unitario * qty;
+      ventaSinIva += sub;
+      const costoUnit = costoMap.get(d.producto_id);
+      if (costoUnit !== undefined) {
+        ventaCosteada += sub;
+        costoTotal += costoUnit * qty;
+      } else {
+        sinCostoCount += 1;
+      }
+    }
+
+    const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+    const venta = round2(ventaSinIva);
+    const costo = round2(costoTotal);
+    const ganancia = round2(ventaCosteada - costoTotal);
+    const margenPct =
+      ventaCosteada > 0 ? round2((ganancia / ventaCosteada) * 100) : null;
+
+    return {
+      venta,
+      costo,
+      ganancia,
+      margenPct,
+      sinCostoCount,
+      lineasActivas,
+      tieneCostos: ventaCosteada > 0,
+    };
+  }, [isAdmin, reviewOrder, cantidades, costoMap]);
 
   const pendientesCount = pedidos.filter(
     (p) => p.pedido.estado === "PENDIENTE",
@@ -845,6 +901,62 @@ export default function PedidosQr() {
                     })}
                   </div>
                 </div>
+
+                {isAdmin && profitPreview && profitPreview.lineasActivas > 0 && (
+                  <div className="qr-profit-box">
+                    <div className="qr-profit-head">
+                      <span className="eyebrow">RENTABILIDAD ESTIMADA (ADMIN)</span>
+                      {profitPreview.margenPct !== null && (
+                        <span
+                          className={`qr-profit-pill ${
+                            profitPreview.ganancia >= 0 ? "pos" : "neg"
+                          }`}
+                        >
+                          Margen {profitPreview.margenPct.toFixed(1)}%
+                        </span>
+                      )}
+                    </div>
+                    <div className="qr-profit-grid">
+                      <div>
+                        <small>Venta sin IVA</small>
+                        <strong>{formatCOP(profitPreview.venta)}</strong>
+                      </div>
+                      <div>
+                        <small>Costo llegada</small>
+                        <strong>
+                          {profitPreview.tieneCostos
+                            ? formatCOP(profitPreview.costo)
+                            : "Sin costo"}
+                        </strong>
+                      </div>
+                      <div>
+                        <small>Ganancia est.</small>
+                        <strong
+                          className={
+                            !profitPreview.tieneCostos
+                              ? ""
+                              : profitPreview.ganancia >= 0
+                                ? "qr-profit-pos"
+                                : "qr-profit-neg"
+                          }
+                        >
+                          {profitPreview.tieneCostos
+                            ? formatCOP(profitPreview.ganancia)
+                            : "—"}
+                        </strong>
+                      </div>
+                    </div>
+                    {profitPreview.sinCostoCount > 0 && (
+                      <small className="qr-profit-note">
+                        {profitPreview.sinCostoCount}{" "}
+                        {profitPreview.sinCostoCount === 1
+                          ? "producto sin costo de llegada."
+                          : "productos sin costo de llegada."}{" "}
+                        <Link to="/rentabilidad">Configurar en Rentabilidad</Link>
+                      </small>
+                    )}
+                  </div>
+                )}
 
                 {reviewOrder.pedido.notas && (
                   <div className="warning-box" style={{ margin: 0 }}>
