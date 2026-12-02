@@ -255,3 +255,48 @@ export const eventoCalendarioSchema = z.object({
   updated_at: z.coerce.date().optional(),
 });
 export type EventoCalendario = z.infer<typeof eventoCalendarioSchema>;
+
+// ---------------------------------------------------------------------------
+// 2.15 enlaces_catalogo y 2.16 pedidos_web (Catálogo QR y Pedidos Web)
+// ---------------------------------------------------------------------------
+export const enlaceCatalogoSchema = z.object({
+  id: uuidSchema,
+  token: z.string(),
+  nombre: z.string(),
+  tipo_precio: z.enum(["TIENDA", "DISTRIBUIDOR"]),
+  cliente_id: uuidSchema.nullable(),
+  activo: z.boolean(),
+  creado_por: uuidSchema.nullable().optional(),
+  created_at: z.coerce.date(),
+  updated_at: z.coerce.date().optional(),
+});
+export type EnlaceCatalogo = z.infer<typeof enlaceCatalogoSchema>;
+
+export const detallePedidoWebSchema = z.object({
+  id: uuidSchema,
+  pedido_web_id: uuidSchema,
+  producto_id: uuidSchema,
+  cantidad: z.coerce.number().positive(),
+  precio_unitario: z.coerce.number().nonnegative(),
+  subtotal_linea: z.coerce.number().nonnegative(),
+  created_at: z.coerce.date().optional(),
+});
+export type DetallePedidoWeb = z.infer<typeof detallePedidoWebSchema>;
+
+export const pedidoWebSchema = z.object({
+  id: uuidSchema,
+  consecutivo: z.coerce.number().int(),
+  enlace_id: uuidSchema.nullable(),
+  cliente_id: uuidSchema.nullable(),
+  tipo_precio: z.enum(["TIENDA", "DISTRIBUIDOR"]),
+  nombre_cliente: z.string(),
+  telefono_cliente: z.string().nullable(),
+  notas: z.string().nullable(),
+  subtotal_estimado: z.coerce.number().nonnegative(),
+  estado: z.enum(["PENDIENTE", "APROBADO", "RECHAZADO"]),
+  remision_id: uuidSchema.nullable(),
+  procesado_por: uuidSchema.nullable().optional(),
+  procesado_en: z.coerce.date().nullable().optional(),
+  created_at: z.coerce.date(),
+});
+export type PedidoWeb = z.infer<typeof pedidoWebSchema>;

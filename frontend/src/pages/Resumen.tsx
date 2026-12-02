@@ -16,6 +16,7 @@ import { useAuth } from "@/context/AuthContext";
 import CalendarioOperativo from "@/components/resumen/CalendarioOperativo";
 import { resumenService, type CarteraResumen } from "@/services/resumenService";
 import { gastosService } from "@/services/gastosService";
+import { catalogoQrService } from "@/services/catalogoQrService";
 import { formatCOP } from "@/lib/cartera";
 import type {
   AlertaStock,
@@ -45,7 +46,8 @@ export default function Resumen() {
     [month, setMonth] = useState(monthNow),
     [exporting, setExporting] = useState(false),
     [exportMsg, setExportMsg] = useState<string | null>(null),
-    [exportErr, setExportErr] = useState<string | null>(null);
+    [exportErr, setExportErr] = useState<string | null>(null),
+    [pendientesQr, setPendientesQr] = useState(0);
   useEffect(() => {
     let live = true;
     setLoading(true);
@@ -72,9 +74,11 @@ export default function Resumen() {
       admin
         ? safe(gastosService.resumenFinancieroMensual(current + "-01"))
         : Promise.resolve(null),
-    ]).then(([cartera, remisiones, alertas, finanzas]) => {
+      catalogoQrService.contarPedidosPendientes().catch(() => 0),
+    ]).then(([cartera, remisiones, alertas, finanzas, pendQr]) => {
       if (live) {
         setResult({ cartera, remisiones, alertas, finanzas });
+        setPendientesQr(pendQr);
         setUpdated(new Date());
         setLoading(false);
       }
@@ -151,6 +155,25 @@ export default function Resumen() {
         <p className="error-box" role="alert" style={{ marginBottom: 16 }}>
           {exportErr}
         </p>
+      )}
+      {pendientesQr > 0 && (
+        <div className="qr-alert-banner" role="status">
+          <div>
+            <strong>
+              Tienes {pendientesQr}{" "}
+              {pendientesQr === 1
+                ? "pedido nuevo recibido"
+                : "pedidos nuevos recibidos"}{" "}
+              desde el catálogo QR
+            </strong>
+            <span>
+              Revísalos para aprobarlos y convertirlos en remisión oficial.
+            </span>
+          </div>
+          <Button asChild size="sm">
+            <Link to="/pedidos-qr">Revisar pedidos</Link>
+          </Button>
+        </div>
       )}
       <div className="overview-hero">
         <div>

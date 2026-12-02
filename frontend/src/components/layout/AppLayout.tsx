@@ -8,6 +8,7 @@ import {
   Wallet,
   ChartNoAxesCombined,
   TrendingUp,
+  QrCode,
   Files,
   LogOut,
   PanelLeftClose,
@@ -15,8 +16,9 @@ import {
   Menu,
   ChevronRight,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { catalogoQrService } from "@/services/catalogoQrService";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -28,6 +30,7 @@ import {
 const navigation = [
   { path: "/resumen", label: "Resumen", icon: LayoutDashboard },
   { path: "/catalogo", label: "Catálogo", icon: Package },
+  { path: "/pedidos-qr", label: "Pedidos y QR", icon: QrCode },
   { path: "/remisiones", label: "Remisiones", icon: Files },
   { path: "/inventario", label: "Inventario", icon: Boxes },
   { path: "/cartera", label: "Cartera y clientes", icon: Wallet },
@@ -48,9 +51,11 @@ const navigation = [
 function Navigation({
   onNavigate,
   collapsed = false,
+  pendientesQr = 0,
 }: {
   onNavigate?: () => void;
   collapsed?: boolean;
+  pendientesQr?: number;
 }) {
   const { perfil, signOut } = useAuth();
   const [error, setError] = useState<string | null>(null);
@@ -82,6 +87,14 @@ function Navigation({
             >
               <item.icon size={18} />
               {!collapsed && <span>{item.label}</span>}
+              {item.path === "/pedidos-qr" && pendientesQr > 0 && (
+                <span
+                  className="nav-alert-badge"
+                  aria-label={`${pendientesQr} pedidos QR pendientes`}
+                >
+                  {pendientesQr > 99 ? "99+" : pendientesQr}
+                </span>
+              )}
             </NavLink>
           ))}
       </nav>
@@ -147,8 +160,28 @@ export default function AppLayout() {
 }
 function LayoutContent() {
   const [collapsed, setCollapsed] = useState(false),
-    [mobileOpen, setMobileOpen] = useState(false);
+    [mobileOpen, setMobileOpen] = useState(false),
+    [pendientesQr, setPendientesQr] = useState(0);
   const location = useLocation();
+
+  useEffect(() => {
+    let live = true;
+    const refresh = () => {
+      catalogoQrService
+        .contarPedidosPendientes()
+        .then((n) => {
+          if (live) setPendientesQr(n);
+        })
+        .catch(() => {});
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 60000);
+    return () => {
+      live = false;
+      window.clearInterval(timer);
+    };
+  }, [location.pathname]);
+
   const item = location.pathname.startsWith("/productos")
     ? { label: "Administrar productos" }
     : navigation.find(
@@ -159,7 +192,7 @@ function LayoutContent() {
   return (
     <div className={`app-shell ${collapsed ? "collapsed" : ""}`}>
       <aside className="desktop-sidebar">
-        <Navigation collapsed={collapsed} />
+        <Navigation collapsed={collapsed} pendientesQr={pendientesQr} />
         <Button
           variant="ghost"
           className="collapse-control"
@@ -197,7 +230,10 @@ function LayoutContent() {
                 <SheetDescription className="sr-only">
                   Accede a los módulos de tu operación.
                 </SheetDescription>
-                <Navigation onNavigate={() => setMobileOpen(false)} />
+                <Navigation
+                  onNavigate={() => setMobileOpen(false)}
+                  pendientesQr={pendientesQr}
+                />
                 <Button
                   variant="ghost"
                   className="collapse-control"

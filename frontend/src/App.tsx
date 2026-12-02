@@ -11,6 +11,8 @@ const AdministrarProducto = lazy(() => import("@/pages/AdministrarProducto"));
 const Resumen = lazy(() => import("@/pages/Resumen"));
 const Finanzas = lazy(() => import("@/pages/Finanzas"));
 const Rentabilidad = lazy(() => import("@/pages/Rentabilidad"));
+const PedidosQr = lazy(() => import("@/pages/PedidosQr"));
+const CatalogoPublico = lazy(() => import("@/pages/CatalogoPublico"));
 const Inventario = lazy(() => import("@/pages/Inventario"));
 const PrepararMovimiento = lazy(() => import("@/pages/PrepararMovimiento"));
 const Kardex = lazy(() => import("@/pages/Kardex"));
@@ -30,6 +32,20 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route
+            path="/pedir/:token"
+            element={
+              <Suspense
+                fallback={
+                  <div className="empty-state" role="status">
+                    Cargando catálogo…
+                  </div>
+                }
+              >
+                <CatalogoPublico />
+              </Suspense>
+            }
+          />
           <Route path="/onedrive/callback" element={<Suspense fallback={<div role="status">Verificando conexión…</div>}><OneDriveCallback /></Suspense>} />
           <Route element={<RutaProtegida />}>
             <Route element={<AppLayout />}>
@@ -163,6 +179,14 @@ export default function App() {
                 element={
                   <Suspense fallback={<div role="status">Cargando…</div>}>
                     <Rentabilidad />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="pedidos-qr"
+                element={
+                  <Suspense fallback={<div role="status">Cargando…</div>}>
+                    <PedidosQr />
                   </Suspense>
                 }
               />
