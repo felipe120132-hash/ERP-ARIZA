@@ -597,15 +597,17 @@ export default function PedidosQr() {
                         </a>
                       </Button>
                       <Button
-                        variant="ghost"
-                        size="icon"
+                        variant="destructive"
+                        size="sm"
+                        className="qr-delete-btn"
                         aria-label={`Eliminar enlace ${enl.nombre}`}
                         onClick={async () => {
                           await catalogoQrService.eliminarEnlace(enl.id);
                           setAttempt((x) => x + 1);
                         }}
                       >
-                        <Trash2 size={15} />
+                        <Trash2 size={14} />
+                        Eliminar
                       </Button>
                     </div>
                   </article>

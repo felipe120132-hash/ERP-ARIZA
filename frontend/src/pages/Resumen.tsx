@@ -170,7 +170,7 @@ export default function Resumen() {
               Revísalos para aprobarlos y convertirlos en remisión oficial.
             </span>
           </div>
-          <Button asChild size="sm">
+          <Button asChild size="sm" variant="secondary" className="qr-alert-banner-btn">
             <Link to="/pedidos-qr">Revisar pedidos</Link>
           </Button>
         </div>

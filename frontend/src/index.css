@@ -4615,12 +4615,43 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 18px;
+  padding: 15px 20px;
   margin-bottom: 18px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 100%);
-  border: 1px solid #fecdd3;
-  color: #881337;
+  background: linear-gradient(135deg, #0b4370 0%, #0e5894 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(11, 67, 112, 0.18);
+}
+.qr-alert-banner strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.qr-alert-banner span {
+  display: block;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+  margin-top: 2px;
+}
+.qr-alert-banner-btn {
+  background: #ffffff !important;
+  color: #0b4370 !important;
+  font-weight: 600 !important;
+  border: none !important;
+}
+.qr-alert-banner-btn:hover {
+  background: #f0f6fc !important;
+}
+.qr-delete-btn {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+}
+.qr-delete-btn:hover {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
 }
 .qr-alert-banner-left {
   display: flex;
