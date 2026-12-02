@@ -4991,6 +4991,116 @@ body {
   padding-bottom: 0;
   border-bottom: none;
 }
+.public-card-media {
+  position: relative;
+  width: 100%;
+  height: 175px;
+  border-radius: 11px;
+  background: #f2f6fa;
+  border: 1px solid #ebf2f8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #8fa5ba;
+  overflow: hidden;
+  padding: 0;
+}
+.public-card-media.empty > span {
+  font-size: 11px;
+  color: #7b93aa;
+}
+.public-card-media.has-photo {
+  background: #ffffff;
+  cursor: zoom-in;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.public-card-media.has-photo:hover {
+  border-color: #b7d4ee;
+}
+.public-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+  background: #ffffff;
+}
+.public-zoom-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(11, 67, 112, 0.78);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(11, 67, 112, 0.25);
+}
+.public-cart-row-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.public-cart-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid #dce8f3;
+  background: #ffffff;
+  object-fit: contain;
+  padding: 2px;
+  flex-shrink: 0;
+}
+.public-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(8, 25, 43, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.public-lightbox-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.public-lightbox-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.public-lightbox-img-wrap {
+  width: 100%;
+  max-height: 70vh;
+  border-radius: 12px;
+  background: #f8fbff;
+  border: 1px solid #e4eef7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.public-lightbox-img-wrap img {
+  max-width: 100%;
+  max-height: 68vh;
+  object-fit: contain;
+}
 
 @media (max-width: 640px) {
   .qr-alert-banner {

@@ -8,6 +8,8 @@ import {
   Search,
   ShoppingBag,
   Trash2,
+  X,
+  ZoomIn,
 } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
@@ -26,12 +28,62 @@ import {
   type PedidoPublicoCreado,
   type ProductoPublico,
 } from "@/services/catalogoQrService";
+import { obtenerImagenes } from "@/services/imagenesService";
 import { formatCOP } from "@/lib/cartera";
 import { normalize } from "@/lib/catalog";
+
+function PublicProductImage({
+  producto,
+  url,
+  onZoom,
+}: {
+  producto: ProductoPublico;
+  url?: string;
+  onZoom: (info: { url: string; nombre: string; sku: string }) => void;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (url && !failed) {
+    return (
+      <button
+        type="button"
+        className="public-card-media has-photo"
+        onClick={() => onZoom({ url, nombre: producto.nombre, sku: producto.sku })}
+        aria-label={`Ampliar foto de ${producto.nombre}`}
+      >
+        <img
+          src={url}
+          alt={producto.nombre}
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+        <span className="public-zoom-hint" aria-hidden="true">
+          <ZoomIn size={14} />
+        </span>
+      </button>
+    );
+  }
+
+  return (
+    <div
+      className={`public-card-media empty category-${producto.categoria.length % 4}`}
+      aria-hidden="true"
+    >
+      <Package size={40} strokeWidth={1.2} />
+      <span>Sin imagen</span>
+    </div>
+  );
+}
 
 export default function CatalogoPublico() {
   const { token } = useParams();
   const [data, setData] = useState<CatalogoPublicoData | null>(null);
+  const [images, setImages] = useState<Record<string, string>>({});
+  const [zoomPhoto, setZoomPhoto] = useState<{
+    url: string;
+    nombre: string;
+    sku: string;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,6 +117,16 @@ export default function CatalogoPublico() {
         setData(res.data);
         setError(res.error);
         setLoading(false);
+        const paths = (res.data?.productos ?? [])
+          .map((p) => p.imagen_path)
+          .filter((p): p is string => Boolean(p));
+        if (paths.length > 0) {
+          void obtenerImagenes(paths).then((urls) => {
+            if (live) setImages(urls);
+          });
+        } else {
+          setImages({});
+        }
       })
       .catch(() => {
         if (!live) return;
@@ -277,8 +339,17 @@ export default function CatalogoPublico() {
           <div className="public-grid">
             {filtrados.map((prod) => {
               const qty = cart[prod.id] ?? 0;
+              const imgUrl = prod.imagen_path ? images[prod.imagen_path] : undefined;
               return (
-                <article key={prod.id} className="public-card">
+                <article
+                  key={prod.id}
+                  className={`public-card ${!prod.disponible ? "public-card-out" : ""}`}
+                >
+                  <PublicProductImage
+                    producto={prod}
+                    url={imgUrl}
+                    onZoom={setZoomPhoto}
+                  />
                   <div className="public-card-top">
                     <span className="eyebrow">
                       {prod.sku} · {prod.categoria}
@@ -383,26 +454,41 @@ export default function CatalogoPublico() {
           <div className="abono-body">
             <form className="recordatorio-form" onSubmit={enviarPedido}>
               <div className="public-cart-list">
-                {cartLines.map((line) => (
-                  <div key={line.producto.id} className="public-cart-row">
-                    <div>
-                      <strong>{line.producto.nombre}</strong>
-                      <small className="muted block">
-                        {formatCOP(line.producto.precio)} × {line.cantidad} ={" "}
-                        <strong>{formatCOP(line.subtotal)}</strong>
-                      </small>
+                {cartLines.map((line) => {
+                  const thumb = line.producto.imagen_path
+                    ? images[line.producto.imagen_path]
+                    : undefined;
+                  return (
+                    <div key={line.producto.id} className="public-cart-row">
+                      <div className="public-cart-row-left">
+                        {thumb && (
+                          <img
+                            src={thumb}
+                            alt=""
+                            className="public-cart-thumb"
+                            loading="lazy"
+                          />
+                        )}
+                        <div>
+                          <strong>{line.producto.nombre}</strong>
+                          <small className="muted block">
+                            {formatCOP(line.producto.precio)} × {line.cantidad} ={" "}
+                            <strong>{formatCOP(line.subtotal)}</strong>
+                          </small>
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Quitar ${line.producto.nombre}`}
+                        onClick={() => setQty(line.producto.id, 0)}
+                      >
+                        <Trash2 size={15} />
+                      </Button>
                     </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Quitar ${line.producto.nombre}`}
-                      onClick={() => setQty(line.producto.id, 0)}
-                    >
-                      <Trash2 size={15} />
-                    </Button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="order-subtotal" style={{ margin: 0 }}>
@@ -479,6 +565,40 @@ export default function CatalogoPublico() {
           </div>
         </SheetContent>
       </Sheet>
+
+      {zoomPhoto && (
+        <div
+          className="public-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Foto de ${zoomPhoto.nombre}`}
+          onClick={() => setZoomPhoto(null)}
+        >
+          <div
+            className="public-lightbox-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="public-lightbox-head">
+              <div>
+                <span className="eyebrow">{zoomPhoto.sku}</span>
+                <h3>{zoomPhoto.nombre}</h3>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Cerrar vista ampliada"
+                onClick={() => setZoomPhoto(null)}
+              >
+                <X size={18} />
+              </Button>
+            </div>
+            <div className="public-lightbox-img-wrap">
+              <img src={zoomPhoto.url} alt={zoomPhoto.nombre} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

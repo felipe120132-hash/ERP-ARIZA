@@ -17,6 +17,7 @@ export const productoPublicoSchema = z.object({
   nombre: z.string(),
   categoria: z.string(),
   tasa_iva: z.coerce.number().nonnegative(),
+  imagen_path: z.string().nullable().optional().default(null),
   disponible: z.boolean(),
   precio: z.coerce.number().nonnegative(),
 });

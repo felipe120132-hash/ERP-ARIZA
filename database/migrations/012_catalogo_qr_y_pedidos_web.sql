@@ -177,19 +177,20 @@ BEGIN
   SELECT COALESCE(
     jsonb_agg(
       jsonb_build_object(
-        'id',         p.id,
-        'sku',        p.sku,
-        'nombre',     p.nombre,
-        'categoria',  p.categoria,
-        'tasa_iva',   p.tasa_iva,
-        'disponible', (p.stock_actual > 0),
-        'precio',     COALESCE(
-                        pe.precio_especial,
-                        CASE
-                          WHEN v_enlace.tipo_precio = 'DISTRIBUIDOR' THEN p.precio_distribuidor
-                          ELSE p.precio_tienda
-                        END
-                      )
+        'id',          p.id,
+        'sku',         p.sku,
+        'nombre',      p.nombre,
+        'categoria',   p.categoria,
+        'tasa_iva',    p.tasa_iva,
+        'imagen_path', p.imagen_path,
+        'disponible',  (p.stock_actual > 0),
+        'precio',      COALESCE(
+                         pe.precio_especial,
+                         CASE
+                           WHEN v_enlace.tipo_precio = 'DISTRIBUIDOR' THEN p.precio_distribuidor
+                           ELSE p.precio_tienda
+                         END
+                       )
       )
       ORDER BY p.categoria, p.sku, p.nombre
     ),
@@ -379,3 +380,53 @@ GRANT EXECUTE ON FUNCTION public.obtener_catalogo_publico(TEXT) TO anon, authent
 
 REVOKE EXECUTE ON FUNCTION public.crear_pedido_publico(TEXT, TEXT, TEXT, TEXT, JSONB) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.crear_pedido_publico(TEXT, TEXT, TEXT, TEXT, JSONB) TO anon, authenticated;
+
+-- --------------------------------------------------------------------------
+-- 7. Lectura controlada de fotos de productos para el Catálogo QR (Storage)
+-- --------------------------------------------------------------------------
+-- Permite firmar URLs temporales únicamente para fotos de productos activos
+-- y solo mientras exista al menos un enlace de catálogo QR activo.
+
+CREATE OR REPLACE FUNCTION public.puede_ver_imagen_catalogo(p_object_name TEXT)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT p_object_name IS NOT NULL
+     AND EXISTS (
+       SELECT 1
+         FROM public.productos p
+        WHERE p.activo = TRUE
+          AND p.imagen_path = p_object_name
+     )
+     AND EXISTS (
+       SELECT 1
+         FROM public.enlaces_catalogo e
+        WHERE e.activo = TRUE
+     );
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.puede_ver_imagen_catalogo(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.puede_ver_imagen_catalogo(TEXT) TO anon, authenticated;
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+      FROM information_schema.tables
+     WHERE table_schema = 'storage'
+       AND table_name = 'objects'
+  ) THEN
+    DROP POLICY IF EXISTS "storage_productos_select_anon_catalogo" ON storage.objects;
+    CREATE POLICY "storage_productos_select_anon_catalogo"
+      ON storage.objects
+      FOR SELECT
+      TO anon
+      USING (
+        bucket_id = 'productos-imagenes'
+        AND public.puede_ver_imagen_catalogo(name)
+      );
+  END IF;
+END $$;
