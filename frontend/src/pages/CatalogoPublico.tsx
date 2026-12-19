@@ -12,6 +12,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
+import ThemeToggle from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -290,15 +291,18 @@ export default function CatalogoPublico() {
               </small>
             </div>
           </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setCheckoutOpen(true)}
-            disabled={cartLines.length === 0}
-          >
-            <ShoppingBag size={16} />
-            Mi pedido ({cartLines.length})
-          </Button>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <ThemeToggle compact className="public-theme-btn" />
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setCheckoutOpen(true)}
+              disabled={cartLines.length === 0}
+            >
+              <ShoppingBag size={16} />
+              Mi pedido ({cartLines.length})
+            </Button>
+          </div>
         </div>
       </header>
 

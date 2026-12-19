@@ -1,23 +1,24 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--foreground);
-  --color-popover: #fff;
+  --color-popover: var(--popover);
   --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: #fff;
-  --color-secondary: #edf0f4;
-  --color-secondary-foreground: #303843;
-  --color-muted: #edf0f4;
-  --color-muted-foreground: #69717c;
-  --color-accent: #edf3fa;
-  --color-accent-foreground: #164c83;
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-destructive: #bd3441;
-  --color-border: #e3e6eb;
-  --color-input: #dce1e7;
-  --color-ring: #0066cc;
+  --color-border: var(--border-token);
+  --color-input: var(--input-token);
+  --color-ring: var(--ring-token);
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -27,7 +28,17 @@
   --background: #fff;
   --foreground: #252a32;
   --card: #fff;
+  --popover: #fff;
   --primary: #0066cc;
+  --secondary: #edf0f4;
+  --secondary-foreground: #303843;
+  --muted: #edf0f4;
+  --muted-foreground: #69717c;
+  --accent: #edf3fa;
+  --accent-foreground: #164c83;
+  --border-token: #e3e6eb;
+  --input-token: #dce1e7;
+  --ring-token: #0066cc;
   --line: #e5e8ed;
   --muted-text: #6c7580;
   font-family:
@@ -5205,5 +5216,874 @@ body {
   .public-header-inner {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* ── Control de tema (Modo claro / Modo oscuro opcional) ───── */
+.header-right-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  background: #ffffff;
+  border: 1px solid #c9ddef;
+  color: #12446c;
+  box-shadow: 0 2px 6px rgba(18, 73, 118, 0.06);
+}
+.theme-toggle-btn:hover {
+  background: #eef6fd;
+  border-color: #96c3e8;
+}
+.theme-toggle-btn.compact {
+  width: 34px !important;
+  padding: 0 !important;
+  justify-content: center;
+}
+.login-theme-corner {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  z-index: 10;
+}
+.public-theme-btn {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+}
+.public-theme-btn:hover {
+  background: rgba(255, 255, 255, 0.26) !important;
+}
+@media (max-width: 640px) {
+  .workspace-header .theme-toggle-btn span {
+    display: none;
+  }
+  .workspace-header .theme-toggle-btn {
+    width: 34px !important;
+    padding: 0 !important;
+    justify-content: center;
+  }
+}
+
+/* ── Paleta Modo Oscuro (Ariza Deep Ocean Dark) ────────────── */
+html.dark {
+  color-scheme: dark;
+  --background: #0d1826;
+  --foreground: #e8f1fa;
+  --card: #111f31;
+  --popover: #132338;
+  --primary: #1a88eb;
+  --secondary: #192c43;
+  --secondary-foreground: #e4eef8;
+  --muted: #17293f;
+  --muted-foreground: #93aec8;
+  --accent: #1a314b;
+  --accent-foreground: #cfe7ff;
+  --border-token: #213852;
+  --input-token: #253f5c;
+  --ring-token: #3898ff;
+  --line: #213852;
+  --muted-text: #93aec8;
+}
+
+html.dark body {
+  background: #0b1522;
+  color: var(--foreground);
+}
+
+html.dark .theme-toggle-btn {
+  background: #15273d;
+  border-color: #2b4969;
+  color: #e6f2ff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+html.dark .theme-toggle-btn:hover {
+  background: #1d3450;
+  border-color: #3d6794;
+}
+
+/* Controles base, inputs, selects y sheets */
+html.dark input[data-slot="input"],
+html.dark button[data-slot="select-trigger"],
+html.dark select,
+html.dark textarea,
+html.dark .recordatorio-select,
+html.dark .recordatorio-textarea,
+html.dark .order-cart select,
+html.dark .history-filters select,
+html.dark .abono-form select,
+html.dark .inventory-type,
+html.dark .finance-period input,
+html.dark .cancel-input,
+html.dark .client-editor select,
+html.dark .product-admin-toolbar select,
+html.dark .movement-editor textarea,
+html.dark .public-search-input {
+  background-color: #0d1a29 !important;
+  color: #eaf3fc !important;
+  border-color: #274260 !important;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #6d89a6 !important;
+}
+html.dark select option {
+  background-color: #111f31;
+  color: #eaf3fc;
+}
+html.dark [data-slot="select-content"] {
+  background-color: #132338;
+  color: #eaf3fc;
+  border-color: #2a4768;
+}
+html.dark [data-slot="select-item"] {
+  color: #e3eef9;
+}
+html.dark [data-slot="select-item"][data-highlighted],
+html.dark [data-slot="select-item"]:focus {
+  background-color: #1c3552;
+  color: #ffffff;
+}
+html.dark [data-slot="select-item"][data-state="checked"] {
+  background-color: #214064;
+  color: #ffffff;
+}
+html.dark [data-slot="sheet-content"]:not(.mobile-sidebar) {
+  background: #101e30;
+  color: #e8f1fa;
+  border-color: #223a55;
+}
+html.dark .recordatorio-sheet [data-slot="sheet-header"],
+html.dark .desglose-venta-sheet [data-slot="sheet-header"],
+html.dark .recordatorio-actions {
+  border-color: #213852;
+}
+html.dark .recordatorio-sheet [data-slot="sheet-title"],
+html.dark .desglose-venta-sheet [data-slot="sheet-title"] {
+  color: #f0f6fc;
+}
+html.dark .recordatorio-sheet [data-slot="sheet-description"],
+html.dark .desglose-venta-sheet [data-slot="sheet-description"] {
+  color: #93aec8;
+}
+html.dark .recordatorio-field label,
+html.dark .recordatorio-form > label,
+html.dark .order-fields label {
+  color: #d6e6f6;
+}
+html.dark .skip-link {
+  background: #132338;
+  color: #ffffff;
+}
+
+/* Login */
+html.dark .login-shell {
+  background: #0b1522;
+}
+html.dark .login-story {
+  background:
+    radial-gradient(ellipse at 90% 10%, rgba(20, 118, 198, 0.25), transparent 60%),
+    linear-gradient(150deg, #0f2238, #0c1b2d 65%, #122a44);
+  border: 1px solid #1e3550;
+}
+html.dark .story-content h1,
+html.dark .login-form h2 {
+  color: #f2f7fd;
+}
+html.dark .story-content > p,
+html.dark .story-footer,
+html.dark .login-help,
+html.dark .login-footer,
+html.dark .session-loading p {
+  color: #93aec8;
+}
+html.dark .login-story .brand small {
+  color: #9cc6ea;
+}
+html.dark .story-visual {
+  background: rgba(17, 31, 49, 0.78);
+  border-color: #254160;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+html.dark .visual-line div {
+  background: #233b57;
+}
+html.dark .visual-line:nth-child(3) div {
+  background: #1d4e80;
+}
+html.dark .visual-bottom {
+  border-top-color: #233b57;
+  color: #93aec8;
+}
+
+/* Shell, Sidebar y Encabezado */
+html.dark .desktop-sidebar,
+html.dark .mobile-sidebar {
+  background:
+    radial-gradient(ellipse at 0 0, rgba(14, 124, 172, 0.28), transparent 45%),
+    linear-gradient(155deg, #0b2640, #07192c 65%, #0d2e4d) !important;
+  border-right-color: #1c3856 !important;
+}
+html.dark .workspace {
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(18, 84, 145, 0.22), transparent 52%),
+    #0b1522;
+}
+html.dark .workspace-header {
+  background: rgba(13, 24, 38, 0.78);
+  border-color: #1c3149;
+}
+html.dark .breadcrumb,
+html.dark .workspace-footer {
+  color: #84a1be;
+}
+html.dark .breadcrumb strong,
+html.dark .header-date {
+  color: #d6e7f8;
+}
+html.dark .mobile-menu {
+  background: #15283e;
+  border-color: #284667;
+  color: #d8ecff;
+}
+html.dark .mobile-menu:hover {
+  background: #1d3552;
+  color: #ffffff;
+}
+html.dark .page-heading h1 {
+  color: #f1f7fd;
+}
+html.dark .page-heading p,
+html.dark .catalog-panel-heading p,
+html.dark .catalog-footnote {
+  color: #93aec8;
+}
+html.dark .eyebrow {
+  color: #74b4eb;
+}
+
+/* Paneles, tarjetas y métricas */
+html.dark .catalog-panel,
+html.dark .order-cart,
+html.dark .client-summary,
+html.dark .inventory-product-summary,
+html.dark .catalog-stats > div,
+html.dark .finance-stats > div,
+html.dark .rentabilidad-stats > div,
+html.dark .calendario-detail,
+html.dark .qr-card,
+html.dark .public-card,
+html.dark .public-center-card,
+html.dark .public-lightbox-card,
+html.dark .sesion-aviso-panel,
+html.dark .pending-panel {
+  background: #111f31;
+  border-color: #213852;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+}
+html.dark .qr-card-paused,
+html.dark .public-card-out {
+  background: #0e1a29;
+}
+html.dark .catalog-panel h2,
+html.dark .product-editor-grid h2,
+html.dark .document-section-heading h2,
+html.dark .document-uploader h2,
+html.dark .overview-guide h2,
+html.dark .calendario-detail-head h3,
+html.dark .calendario-month-label,
+html.dark .qr-card-title,
+html.dark .public-card-name,
+html.dark .public-card h3 {
+  color: #eef5fc;
+}
+html.dark .catalog-panel-heading h2 > span {
+  background: #1a2f47;
+  color: #9ec0e0;
+}
+html.dark .catalog-toolbar {
+  border-bottom-color: #1e334b;
+}
+html.dark .stat-icon,
+html.dark .overview-stat-icon,
+html.dark .document-cloud,
+html.dark .document-file-icon {
+  background: #17324f;
+  color: #6cc0ff;
+}
+html.dark .stat-icon.amber,
+html.dark .overview-stat-icon.alert {
+  background: #362712;
+  color: #fbbf24;
+}
+html.dark .catalog-stats small,
+html.dark .finance-stats small,
+html.dark .rentabilidad-stats small,
+html.dark .rentabilidad-stats .stat-sub,
+html.dark .client-summary p,
+html.dark .client-balance > small,
+html.dark .inventory-product-summary p,
+html.dark .inventory-product-summary small,
+html.dark .overview-guide p,
+html.dark .receipt-heading p,
+html.dark .receipt-meta,
+html.dark .receipt-footer p,
+html.dark .product-photo-editor p,
+html.dark .product-admin-toolbar > span,
+html.dark .product-row-meta,
+html.dark .document-section-heading p,
+html.dark .document-uploader > p,
+html.dark .document-row-info small,
+html.dark .qr-card-meta,
+html.dark .qr-url-preview,
+html.dark .public-card-sku,
+html.dark .public-card-cat {
+  color: #93aec8;
+}
+
+/* Resumen: Hero y tarjetas de indicadores */
+html.dark .overview-hero {
+  background:
+    linear-gradient(115deg, #102942, #132f4c 52%, #0f243a);
+  border-color: #234568;
+  border-left-color: #1daeff;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+html.dark .overview-hero .eyebrow {
+  color: #7cc9ff;
+}
+html.dark .overview-hero h2 {
+  color: #f2f8ff;
+}
+html.dark .overview-hero p {
+  color: #a6c3de;
+}
+html.dark .overview-stats > a {
+  background: #111f31;
+  border-color: #213852;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+html.dark .overview-stats > a:hover {
+  border-color: #386898;
+}
+html.dark .overview-stats strong {
+  color: #f2f8ff;
+}
+html.dark .overview-stats small {
+  color: #95b1cc;
+}
+html.dark .overview-stats span {
+  color: #67b7f7;
+}
+html.dark .overview-list > a {
+  border-top-color: #1e334b;
+}
+html.dark .overview-list small {
+  color: #93aec8;
+}
+
+/* Catálogo de productos y tarjetas */
+html.dark .view-toggle {
+  border-color: #243e5b;
+  background: #0d1a29;
+}
+html.dark .view-toggle button[data-slot="button"] {
+  color: #8eaac6;
+}
+html.dark .view-toggle button[aria-pressed="true"] {
+  background: #1b3654;
+  color: #7bc5ff;
+}
+html.dark .product-card {
+  background: #14253a;
+  border-color: #233c58;
+}
+html.dark .product-card:hover,
+html.dark .qr-card:hover {
+  border-color: #3b6998;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+}
+html.dark .product-image,
+html.dark .public-card-media,
+html.dark .product-photo-preview,
+html.dark .public-lightbox-img-wrap {
+  background: #0d1a29;
+  border-color: #223a54;
+  color: #7f9cb8;
+}
+html.dark .product-image > span,
+html.dark .public-card-media.empty > span {
+  color: #7f9cb8;
+}
+html.dark .product-image img,
+html.dark .public-card-media img,
+html.dark .public-cart-thumb {
+  background: #ffffff;
+}
+html.dark .detail-body dl > div,
+html.dark .public-card-bottom {
+  border-color: #1f354e;
+}
+html.dark .detail-body dt {
+  color: #8eaac6;
+}
+
+/* Carrito y flujo de venta */
+html.dark .order-client-info {
+  background: #162d47;
+  color: #9cd0ff;
+}
+html.dark .order-lines {
+  border-color: #1f3650;
+}
+html.dark .order-empty {
+  background: #14263b;
+  border-color: #284768;
+  color: #a9c7e4;
+}
+html.dark .order-empty small {
+  color: #88a6c4;
+}
+html.dark .order-line {
+  border-bottom-color: #1e334b;
+}
+html.dark .order-line .order-line-price {
+  color: #8bc6fa;
+}
+html.dark .order-line small,
+html.dark .order-note {
+  color: #90acc8;
+}
+html.dark .order-line-thumb {
+  background: #162b42;
+  border-color: #294768;
+  color: #7cbef7;
+}
+html.dark .order-qty-stepper,
+html.dark .public-stepper {
+  background: #0d1a29;
+  border-color: #294666;
+}
+html.dark .order-qty-stepper .qty-step-btn,
+html.dark .public-stepper button {
+  background: #162a42;
+  color: #cfe7ff;
+}
+html.dark .order-qty-stepper .qty-step-btn:hover:not(:disabled),
+html.dark .public-stepper button:hover {
+  background: #213d5e;
+}
+html.dark .order-qty-stepper .qty-step-btn:disabled {
+  background: #101e30;
+  color: #4f6b86;
+}
+html.dark .order-qty-stepper input {
+  background: #0d1a29 !important;
+  color: #f0f6fc !important;
+  border-color: #243e5b !important;
+}
+html.dark .public-stepper span {
+  color: #eaf3fc;
+}
+html.dark .iva-switch {
+  background: #28415c;
+}
+html.dark .iva-switch[data-state="checked"] {
+  background: #1a88eb;
+}
+html.dark .order-subtotal {
+  background: #152940;
+  border-color: #27486b;
+  border-left-color: #2b95f6;
+}
+html.dark .order-subtotal small {
+  color: #9acbff;
+}
+html.dark .order-subtotal strong,
+html.dark .public-price {
+  color: #f2f8ff;
+}
+html.dark .order-subtotal p {
+  color: #9cb9d6;
+}
+html.dark .order-subtotal > button {
+  color: #6ab8ff;
+}
+html.dark .order-profit-row {
+  background: #101e30;
+  border-color: #264362;
+}
+html.dark .order-profit-value {
+  color: #eaf3fc;
+}
+html.dark .order-profit-toggle {
+  background: #17304b;
+  border-color: #2b4e73;
+  color: #a9d5ff;
+}
+html.dark .order-profit-toggle:hover {
+  background: #203f61;
+}
+html.dark .order-review,
+html.dark .client-review,
+html.dark .abono-client,
+html.dark .finance-budget,
+html.dark .finance-review,
+html.dark .costo-preview-card,
+html.dark .venta-desglose-resumen,
+html.dark .qr-profit-box,
+html.dark .qr-image-box,
+html.dark .public-cart-list {
+  background: #15273d;
+  border-color: #25415f;
+}
+html.dark .order-review p,
+html.dark .client-review p,
+html.dark .abono-client > span,
+html.dark .abono-client small,
+html.dark .finance-budget small,
+html.dark .finance-review p,
+html.dark .costo-preview-card small,
+html.dark .venta-desglose-resumen small,
+html.dark .qr-profit-grid small,
+html.dark .qr-profit-note {
+  color: #98b4cf;
+}
+html.dark .order-review .review-subtotal,
+html.dark .qr-profit-grid strong,
+html.dark .movement-review dd {
+  color: #eef6ff;
+}
+html.dark .movement-review dt {
+  color: #93aec8;
+}
+html.dark .public-cart-row {
+  border-bottom-color: #223b57;
+}
+html.dark .add-to-order:disabled,
+html.dark .order-cart > button[data-slot="button"]:not([data-variant="ghost"]):disabled {
+  background: #1a2d42 !important;
+  border-color: #263f5b !important;
+  color: #6d89a5 !important;
+}
+
+/* Tablas, botones de acción y tarjetas móviles */
+html.dark .order-table th {
+  background: #15273d;
+  color: #9ab6d1;
+}
+html.dark .order-table td,
+html.dark .document-row,
+html.dark .receipt-totals > div:last-child,
+html.dark .receipt-footer,
+html.dark .client-balance {
+  border-color: #1f354e;
+}
+html.dark .order-table tr:hover td {
+  background: #162940;
+}
+html.dark .page-heading > .receipt-tools [data-slot="button"][data-variant="outline"],
+html.dark .page-heading > .order-actions [data-slot="button"][data-variant="outline"],
+html.dark .product-admin-toolbar [data-slot="button"][data-variant="outline"],
+html.dark .order-table td [data-slot="button"][data-variant="outline"],
+html.dark .order-table td [data-slot="button"][data-variant="ghost"] {
+  background: #15273d !important;
+  border-color: #2b4a6b !important;
+  color: #d9ecff !important;
+  box-shadow: none;
+}
+html.dark .page-heading > .receipt-tools [data-slot="button"][data-variant="outline"]:hover:not(:disabled),
+html.dark .page-heading > .order-actions [data-slot="button"][data-variant="outline"]:hover:not(:disabled),
+html.dark .product-admin-toolbar [data-slot="button"][data-variant="outline"]:hover:not(:disabled),
+html.dark .order-table td [data-slot="button"][data-variant="outline"]:hover:not(:disabled),
+html.dark .order-table td [data-slot="button"][data-variant="ghost"]:hover:not(:disabled) {
+  background: #1e3754 !important;
+  border-color: #416e9d !important;
+  color: #ffffff !important;
+}
+html.dark .remision-modify-btn {
+  background: #17304b !important;
+  border-color: #2d5580 !important;
+  color: #9ed2ff !important;
+}
+html.dark .remision-modify-btn:hover {
+  background: #204266 !important;
+  color: #ffffff !important;
+}
+html.dark .order-table td [data-slot="button"].table-action-danger {
+  background: #2c151b !important;
+  border-color: #692632 !important;
+  color: #fda4af !important;
+}
+html.dark .order-table td [data-slot="button"].table-action-danger:hover:not(:disabled) {
+  background: #3f1b24 !important;
+  border-color: #8f3242 !important;
+  color: #ffe4e6 !important;
+}
+html.dark .ledger-link,
+html.dark .document-row-info a,
+html.dark .qr-profit-note a {
+  color: #63b4ff;
+}
+html.dark .ledger-switch,
+html.dark .rentabilidad-tabs {
+  background: #0d1a29;
+  border: 1px solid #213852;
+}
+html.dark .rentabilidad-tab {
+  color: #93aec8;
+}
+html.dark .rentabilidad-tab[aria-selected="true"] {
+  background: #1a314b;
+  color: #ffffff;
+}
+html.dark .bulk-costos-bar {
+  background: linear-gradient(110deg, #152d47, #193654);
+  border-color: #2f5b88;
+  color: #e6f2ff;
+}
+html.dark .inline-costo-input-box {
+  background: #0d1a29;
+  border-color: #2a4766;
+}
+html.dark .inline-costo-input-box > span {
+  color: #8eaac6;
+}
+html.dark .inline-costo-input {
+  color: #f0f7ff;
+}
+html.dark .inline-costo-dirty-tag {
+  color: #66b5ff;
+}
+html.dark .rentabilidad-table tr.row-dirty td {
+  background: #172e47;
+}
+html.dark .document-connection {
+  background: linear-gradient(110deg, #122840, #152f4b);
+  border-color: #26496e;
+}
+html.dark .document-connection p {
+  color: #9bb7d2;
+}
+html.dark .document-protected-badge {
+  background: #17314d;
+  border-color: #2c537c;
+  color: #9ed1ff;
+}
+html.dark .document-file-picker {
+  background: #13253a;
+  border-color: #2e5378;
+  color: #7ec4ff;
+}
+html.dark .product-photo-editor input::file-selector-button {
+  background: #17304b;
+  border-color: #2c527a;
+  color: #b4dcff;
+}
+
+/* Calendario operativo en modo oscuro */
+html.dark .calendario-grid-box {
+  background: #14253a;
+  border-color: #223b57;
+}
+html.dark .calendario-weekdays,
+html.dark .calendario-legend,
+html.dark .calendario-empty {
+  color: #93aec8;
+  border-color: #213852;
+}
+html.dark .calendario-cell {
+  background: #0f1d2e;
+  border-color: #213852;
+  color: #dceaf8;
+}
+html.dark .calendario-cell.empty {
+  background: transparent;
+  border-color: transparent;
+}
+html.dark .calendario-cell:hover:not(.empty) {
+  background: #19304a;
+  border-color: #3a6794;
+}
+html.dark .calendario-cell.today {
+  background: #173454;
+  border-color: #3b82c4;
+  color: #ffffff;
+}
+html.dark .calendario-cell.selected {
+  background: linear-gradient(135deg, #0e5894, #1a88eb);
+  border-color: #3898ff;
+  color: #ffffff;
+}
+html.dark .calendario-day-kpis > div {
+  background: #15283f;
+  border-color: #24405f;
+}
+html.dark .calendario-day-kpis small {
+  color: #93aec8;
+}
+html.dark .calendario-day-kpis strong,
+html.dark .calendario-item-amount {
+  color: #e8f3ff;
+}
+html.dark .calendario-filter-pill,
+html.dark .public-cat-pill {
+  background: #14263b;
+  border-color: #264260;
+  color: #b7d2ec;
+}
+html.dark .calendario-filter-pill[aria-selected="true"],
+html.dark .public-cat-pill.active {
+  background: #1a88eb;
+  border-color: #1a88eb;
+  color: #ffffff;
+}
+html.dark .calendario-item {
+  background: #14263b;
+  border-color: #233d5a;
+}
+html.dark .calendario-item-body strong {
+  color: #eef5fc;
+}
+html.dark .calendario-item-body small {
+  color: #93aec8;
+}
+html.dark .calendario-check {
+  background: #0d1a29;
+  border-color: #3d6894;
+}
+html.dark .calendario-check.checked {
+  background: #168a4c;
+  border-color: #168a4c;
+}
+html.dark .calendario-item-link {
+  color: #6ab8ff;
+}
+html.dark .calendario-item-link:hover {
+  background: #1c3550;
+}
+
+/* Vista pública QR y alertas en modo oscuro */
+html.dark .public-shell {
+  background: #0b1522;
+  color: #e8f1fa;
+}
+html.dark .error-box,
+html.dark .overview-error {
+  background: #2d141b;
+  border: 1px solid #632330;
+  color: #fecdd3;
+}
+html.dark .warning-box,
+html.dark .sesion-cerrada-aviso,
+html.dark .uncertain-payment {
+  background: #2c2210;
+  border: 1px solid #5c4519;
+  color: #fde68a;
+}
+html.dark .uncertain-payment h3,
+html.dark .uncertain-payment p {
+  color: #fde68a;
+}
+html.dark .order-success {
+  background: #112c20;
+  border: 1px solid #1f573c;
+  color: #a7f3d0;
+}
+html.dark .profit-positive,
+html.dark .order-profit-value.profit-positive,
+html.dark .qr-profit-pos {
+  color: #4ade80 !important;
+}
+html.dark .profit-negative,
+html.dark .order-profit-value.profit-negative,
+html.dark .qr-profit-neg {
+  color: #fb7185 !important;
+}
+html.dark .product-activity.active,
+html.dark .public-avail.ok,
+html.dark .qr-profit-pill.pos,
+html.dark .calendario-badge.tono-verde {
+  background: #123826;
+  color: #86efac;
+}
+html.dark .product-activity.inactive,
+html.dark .calendario-badge.tono-amarillo {
+  background: #38280f;
+  color: #fcd34d;
+}
+html.dark .public-avail.out,
+html.dark .qr-profit-pill.neg,
+html.dark .calendario-badge.tono-rojo {
+  background: #3b1620;
+  color: #fda4af;
+}
+html.dark .calendario-badge.tono-azul {
+  background: #153252;
+  color: #93c5fd;
+}
+html.dark .calendario-badge.tono-neutro {
+  background: #1d3045;
+  color: #cbd5e1;
+}
+html.dark .sesion-aviso-cerrar {
+  background: #16283e;
+  border-color: #2b4868;
+  color: #e6f0fa;
+}
+html.dark .sesion-aviso-cerrar:hover {
+  background: #1f3754;
+}
+
+@media (max-width: 760px) {
+  html.dark .remisiones-table tbody tr,
+  html.dark .rentabilidad-table tbody tr,
+  html.dark .inventory-table tbody tr,
+  html.dark .cartera-table tbody tr,
+  html.dark .kardex-table tbody tr,
+  html.dark .finance-table tbody tr,
+  html.dark .product-admin-list .order-table tbody tr {
+    background: #14253a;
+    border-color: #243e5b;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  }
+  html.dark .remisiones-table tbody td[data-label="Remisión"],
+  html.dark .remisiones-table tbody td[data-label="Cliente"],
+  html.dark .remisiones-table tbody td.remision-total-cell {
+    color: #eef6ff;
+  }
+  html.dark .remisiones-table tbody td[data-label="Fecha"],
+  html.dark .remisiones-table tbody td[data-label="Pago"],
+  html.dark .rentabilidad-table tbody td[data-label]::before,
+  html.dark .inventory-table tbody td[data-label]::before,
+  html.dark .cartera-table tbody td[data-label]::before,
+  html.dark .kardex-table tbody td[data-label]::before,
+  html.dark .finance-table tbody td[data-label]::before,
+  html.dark .product-admin-list .order-table tbody td[data-label]::before {
+    color: #93aec8;
+  }
+  html.dark .remisiones-table tbody td.remision-total-cell,
+  html.dark .remisiones-table tbody td.remision-action-cell,
+  html.dark .rentabilidad-table tbody td.rentabilidad-card-head,
+  html.dark .inventory-table tbody td.rentabilidad-card-head,
+  html.dark .cartera-table tbody td.rentabilidad-card-head,
+  html.dark .kardex-table tbody td.rentabilidad-card-head,
+  html.dark .finance-table tbody td.rentabilidad-card-head,
+  html.dark .product-admin-list .order-table tbody td.rentabilidad-card-head,
+  html.dark .rentabilidad-table tbody td.rentabilidad-card-actions,
+  html.dark .inventory-table tbody td.rentabilidad-card-actions,
+  html.dark .cartera-table tbody td.rentabilidad-card-actions,
+  html.dark .kardex-table tbody td.rentabilidad-card-actions,
+  html.dark .finance-table tbody td.rentabilidad-card-actions,
+  html.dark .product-admin-list .order-table tbody td.rentabilidad-card-actions {
+    border-color: #223b57 !important;
   }
 }

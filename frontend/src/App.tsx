@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 import { RutaProtegida } from "@/components/layout/RutaProtegida";
 import AppLayout from "@/components/layout/AppLayout";
 import Login from "@/pages/Login";
@@ -25,11 +26,12 @@ const Documentos = lazy(() => import("@/pages/Documentos"));
 const OneDriveCallback = lazy(() => import("@/pages/OneDriveCallback"));
 export default function App() {
   return (
-    <BrowserRouter>
-      <a href="#contenido" className="skip-link">
-        Saltar al contenido
-      </a>
-      <AuthProvider>
+    <ThemeProvider>
+      <BrowserRouter>
+        <a href="#contenido" className="skip-link">
+          Saltar al contenido
+        </a>
+        <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route
@@ -204,8 +206,9 @@ export default function App() {
               ))}
             </Route>
           </Route>
-        </Routes>
-      </AuthProvider>
-    </BrowserRouter>
+          </Routes>
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }

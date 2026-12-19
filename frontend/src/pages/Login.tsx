@@ -1,4 +1,5 @@
 import BrandLogo from "@/components/BrandLogo";
+import ThemeToggle from "@/components/ThemeToggle";
 import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Layers3, ShieldCheck } from "lucide-react";
@@ -139,6 +140,9 @@ export default function Login() {
         <small className="story-footer">El detalle hace la diferencia.</small>
       </section>
       <section className="login-form-area">
+        <div className="login-theme-corner">
+          <ThemeToggle />
+        </div>
         <div className="login-form">
           <span className="eyebrow">BIENVENIDO DE NUEVO</span>
           <h2>Ingresa a tu espacio</h2>

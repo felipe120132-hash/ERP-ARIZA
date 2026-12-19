@@ -1,4 +1,5 @@
 import BrandLogo from "@/components/BrandLogo";
+import ThemeToggle from "@/components/ThemeToggle";
 import { PedidoProvider } from "@/context/PedidoContext";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
@@ -249,13 +250,16 @@ function LayoutContent() {
             <ChevronRight size={13} />
             <strong>{item?.label ?? "Página"}</strong>
           </div>
-          <span className="header-date">
-            {new Intl.DateTimeFormat("es-CO", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            }).format(new Date())}
-          </span>
+          <div className="header-right-tools">
+            <span className="header-date">
+              {new Intl.DateTimeFormat("es-CO", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              }).format(new Date())}
+            </span>
+            <ThemeToggle />
+          </div>
         </header>
         <main id="contenido" className="page-content">
           <Outlet />
