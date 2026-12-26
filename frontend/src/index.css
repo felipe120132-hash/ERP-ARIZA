@@ -6266,3 +6266,51 @@ html.dark .real-profit-total.is-neg {
 html.dark .real-profit-total.is-neg strong {
   color: #fb7185;
 }
+
+/* ── Alerta visual de margen bajo en Tienda (< 35%) ────────── */
+.rentabilidad-table td.cell-low-margin {
+  background: #fff4f5;
+}
+.margin-low-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.costo-preview-card.is-low-margin {
+  background: #fff2f3;
+  border-color: #f3bcc2;
+}
+@media (max-width: 760px) {
+  .rentabilidad-table tbody td.cell-low-margin {
+    background: #fff2f3;
+    border: 1px solid #f3bcc2 !important;
+    border-radius: 10px;
+    padding: 8px 10px !important;
+  }
+}
+
+html.dark .rentabilidad-table td.cell-low-margin {
+  background: rgba(190, 24, 60, 0.14);
+}
+html.dark .margin-low-badge {
+  background: #421722;
+  color: #fda4af;
+}
+html.dark .costo-preview-card.is-low-margin {
+  background: #2f141c;
+  border-color: #6b2434;
+}
+@media (max-width: 760px) {
+  html.dark .rentabilidad-table tbody td.cell-low-margin {
+    background: rgba(190, 24, 60, 0.18);
+    border-color: #6b2434 !important;
+  }
+}

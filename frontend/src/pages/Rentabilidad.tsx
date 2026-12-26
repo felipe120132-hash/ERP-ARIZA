@@ -43,10 +43,30 @@ function formatUnits(value: number): string {
   return value.toLocaleString("es-CO", { maximumFractionDigits: 2 });
 }
 
+const MARGEN_MINIMO_TIENDA_PCT = 35;
+
+function esMargenTiendaBajo(margenPct: number | null): boolean {
+  return (
+    margenPct !== null &&
+    Number.isFinite(margenPct) &&
+    margenPct < MARGEN_MINIMO_TIENDA_PCT
+  );
+}
+
 function profitClass(value: number | null): string {
   if (value === null) return "profit-neutral";
   if (value > 0) return "profit-positive";
   if (value < 0) return "profit-negative";
+  return "profit-neutral";
+}
+
+function tiendaProfitClass(
+  ganancia: number | null,
+  margenPct: number | null,
+): string {
+  if (ganancia === null) return "profit-neutral";
+  if (ganancia < 0 || esMargenTiendaBajo(margenPct)) return "profit-negative";
+  if (ganancia > 0) return "profit-positive";
   return "profit-neutral";
 }
 
@@ -783,18 +803,33 @@ function RentabilidadAdmin() {
                                 )}
                               </div>
                             </td>
-                            <td data-label="Venta Tienda / Ganancia">
+                            <td
+                              data-label="Venta Tienda / Ganancia"
+                              className={
+                                esMargenTiendaBajo(effMargenTienda)
+                                  ? "cell-low-margin"
+                                  : undefined
+                              }
+                            >
                               <div className="profit-cell">
                                 <span>
                                   Venta: {formatCOP(item.producto.precio_tienda)}
                                 </span>
                                 <span
-                                  className={profitClass(effGananciaTienda)}
+                                  className={tiendaProfitClass(
+                                    effGananciaTienda,
+                                    effMargenTienda,
+                                  )}
                                 >
                                   {effGananciaTienda === null
                                     ? "Define costo para ver ganancia"
                                     : `${effGananciaTienda >= 0 ? "+" : ""}${formatCOP(effGananciaTienda)} (${formatPct(effMargenTienda)})`}
                                 </span>
+                                {esMargenTiendaBajo(effMargenTienda) && (
+                                  <span className="margin-low-badge">
+                                    Bajo {MARGEN_MINIMO_TIENDA_PCT}%
+                                  </span>
+                                )}
                               </div>
                             </td>
                             <td data-label="Venta Distribuidor / Ganancia">
@@ -1225,16 +1260,34 @@ function EditarCostoSheet({
             />
 
             <div className="costo-preview-grid">
-              <div className="costo-preview-card">
+              <div
+                className={`costo-preview-card ${esMargenTiendaBajo(prevMargenTienda) ? "is-low-margin" : ""}`}
+              >
                 <small>
                   Precio Tienda: {formatCOP(item.producto.precio_tienda)}
                 </small>
-                <strong className={profitClass(prevGananciaTienda)}>
+                <strong
+                  className={tiendaProfitClass(
+                    prevGananciaTienda,
+                    prevMargenTienda,
+                  )}
+                >
                   {prevGananciaTienda === null
                     ? "—"
                     : `${prevGananciaTienda >= 0 ? "+" : ""}${formatCOP(prevGananciaTienda)}`}
                 </strong>
-                <small>Margen: {formatPct(prevMargenTienda)}</small>
+                <small
+                  className={
+                    esMargenTiendaBajo(prevMargenTienda)
+                      ? "profit-negative"
+                      : undefined
+                  }
+                >
+                  Margen: {formatPct(prevMargenTienda)}
+                  {esMargenTiendaBajo(prevMargenTienda)
+                    ? ` · Bajo ${MARGEN_MINIMO_TIENDA_PCT}%`
+                    : ""}
+                </small>
               </div>
               <div className="costo-preview-card">
                 <small>
