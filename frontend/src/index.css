@@ -6087,3 +6087,182 @@ html.dark .sesion-aviso-cerrar:hover {
     border-color: #223b57 !important;
   }
 }
+
+/* ── Tarjeta de Ganancia Real del Mes (Resumen y Rentabilidad) ── */
+.real-profit-card {
+  background: #ffffff;
+  border: 1px solid #d5e6f4;
+  border-radius: 20px;
+  padding: 22px 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 24px rgba(17, 74, 122, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.real-profit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.real-profit-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.real-profit-title .overview-stat-icon {
+  margin-bottom: 0;
+}
+.real-profit-title h2 {
+  font-size: 19px;
+  font-weight: 650;
+  color: #103553;
+  letter-spacing: -0.3px;
+  margin-top: 2px;
+}
+.real-profit-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.real-profit-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.real-profit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.15fr);
+  align-items: center;
+  gap: 12px;
+}
+.real-profit-item {
+  background: #f5f9fd;
+  border: 1px solid #e0ecf6;
+  border-radius: 14px;
+  padding: 15px 18px;
+  min-width: 0;
+}
+.real-profit-item small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #54738b;
+}
+.real-profit-item strong {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(18px, 1.7vw, 24px);
+  font-weight: 700;
+  color: #0b3c64;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.real-profit-item span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: #6b8499;
+}
+.real-profit-expense {
+  color: #b42332 !important;
+}
+.real-profit-op {
+  font-size: 22px;
+  font-weight: 700;
+  color: #6b88a3;
+  text-align: center;
+  line-height: 1;
+  user-select: none;
+}
+.real-profit-total {
+  background: linear-gradient(135deg, #edf6fd 0%, #e4f1fc 100%);
+  border: 1px solid #b5d6f0;
+  border-left: 4px solid #0066cc;
+}
+.real-profit-total.is-pos {
+  background: linear-gradient(135deg, #eefaf2 0%, #e1f6e8 100%);
+  border-color: #a9dfc0;
+  border-left-color: #168a4c;
+}
+.real-profit-total.is-pos strong {
+  color: #126b3b;
+}
+.real-profit-total.is-neg {
+  background: linear-gradient(135deg, #fff2f3 0%, #ffe6e9 100%);
+  border-color: #f3bcc2;
+  border-left-color: #c62832;
+}
+.real-profit-total.is-neg strong {
+  color: #a61d28;
+}
+.real-profit-note {
+  font-size: 12px;
+  color: #5b7893;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .real-profit-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .real-profit-op {
+    display: none;
+  }
+}
+
+html.dark .real-profit-card {
+  background: #111f31;
+  border-color: #213852;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+}
+html.dark .real-profit-title h2 {
+  color: #f1f7fd;
+}
+html.dark .real-profit-item {
+  background: #15273d;
+  border-color: #24405f;
+}
+html.dark .real-profit-item small {
+  color: #93aec8;
+}
+html.dark .real-profit-item strong {
+  color: #eef6ff;
+}
+html.dark .real-profit-item span,
+html.dark .real-profit-note {
+  color: #8aa7c4;
+}
+html.dark .real-profit-expense {
+  color: #fb7185 !important;
+}
+html.dark .real-profit-op {
+  color: #7ea0bf;
+}
+html.dark .real-profit-total {
+  background: linear-gradient(135deg, #132c46 0%, #163352 100%);
+  border-color: #2b547e;
+  border-left-color: #2b95f6;
+}
+html.dark .real-profit-total.is-pos {
+  background: linear-gradient(135deg, #102e20 0%, #143828 100%);
+  border-color: #226042;
+  border-left-color: #22c55e;
+}
+html.dark .real-profit-total.is-pos strong {
+  color: #4ade80;
+}
+html.dark .real-profit-total.is-neg {
+  background: linear-gradient(135deg, #32151d 0%, #3d1822 100%);
+  border-color: #6e2734;
+  border-left-color: #f43f5e;
+}
+html.dark .real-profit-total.is-neg strong {
+  color: #fb7185;
+}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Check, Eye, Pencil, Plus, RefreshCw, X } from "lucide-react";
+import { Check, Eye, Pencil, Plus, RefreshCw, TrendingUp, ArrowUpRight, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import ModulePending from "./ModulePending";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ import {
   type RentabilidadProductoItem,
   type RentabilidadVentaItem,
 } from "@/services/rentabilidadService";
+import { gastosService } from "@/services/gastosService";
 import { formatCOP } from "@/lib/cartera";
 import { normalize } from "@/lib/catalog";
 
@@ -61,6 +62,8 @@ function RentabilidadAdmin() {
   const activeTab = params.get("vista") === "ventas" ? "ventas" : "productos";
 
   const [data, setData] = useState<DatosRentabilidadPeriodo | null>(null);
+  const [totalGastosMes, setTotalGastosMes] = useState<number | null>(null);
+  const [gastosError, setGastosError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -97,13 +100,21 @@ function RentabilidadAdmin() {
       setLoading(true);
     }
     setError(null);
-    rentabilidadService
-      .obtenerRentabilidadPeriodo(month)
-      .then((res) => {
+    setGastosError(null);
+    Promise.all([
+      rentabilidadService.obtenerRentabilidadPeriodo(month),
+      gastosService.resumenFinancieroMensual(month + "-01").catch(() => ({
+        data: null,
+        error: "No pudimos consultar los gastos del mes.",
+      })),
+    ])
+      .then(([res, finRes]) => {
         if (!live) return;
         loadedMonthRef.current = month;
         setData(res.data);
         setError(res.error);
+        setTotalGastosMes(finRes.data ? finRes.data.total_gastos : null);
+        setGastosError(finRes.error);
         setLoading(false);
       })
       .catch(() => {
@@ -119,6 +130,10 @@ function RentabilidadAdmin() {
 
   const auditCostos = rentabilidadService.obtenerAuditoriaCostos();
   const resumen = data?.resumen;
+  const gananciaRealMes =
+    resumen && totalGastosMes !== null
+      ? roundMoney(resumen.ganancia_bruta_confirmada - totalGastosMes)
+      : null;
   const productos = data?.productos ?? [];
   const ventas = data?.ventas ?? [];
 
@@ -384,6 +399,82 @@ function RentabilidadAdmin() {
           )}
         </div>
       </div>
+
+      <section
+        className="real-profit-card"
+        aria-label={`Ganancia real del mes ${month}`}
+      >
+        <div className="real-profit-head">
+          <div className="real-profit-title">
+            <i className="overview-stat-icon">
+              <TrendingUp size={20} />
+            </i>
+            <div>
+              <span className="eyebrow">RESULTADO REAL · {month}</span>
+              <h2>Ganancia real del mes</h2>
+            </div>
+          </div>
+          <div className="real-profit-links">
+            <Link className="ledger-link" to={`/finanzas?mes=${month}`}>
+              Ver gastos en Finanzas <ArrowUpRight size={14} />
+            </Link>
+          </div>
+        </div>
+        <div className="real-profit-grid">
+          <div className="real-profit-item">
+            <small>Ganancia bruta del mes</small>
+            <strong>
+              {loading || !resumen
+                ? "—"
+                : formatCOP(resumen.ganancia_bruta_confirmada)}
+            </strong>
+            <span>Ventas sin IVA − costo de llegada</span>
+          </div>
+          <span className="real-profit-op" aria-hidden="true">
+            −
+          </span>
+          <div className="real-profit-item">
+            <small>Total de gastos del mes</small>
+            <strong className="real-profit-expense">
+              {loading || totalGastosMes === null
+                ? "—"
+                : formatCOP(totalGastosMes)}
+            </strong>
+            <span>Gastos operativos registrados</span>
+          </div>
+          <span className="real-profit-op" aria-hidden="true">
+            =
+          </span>
+          <div
+            className={`real-profit-item real-profit-total ${
+              gananciaRealMes === null
+                ? ""
+                : gananciaRealMes >= 0
+                  ? "is-pos"
+                  : "is-neg"
+            }`}
+          >
+            <small>Ganancia real del mes</small>
+            <strong>
+              {loading || gananciaRealMes === null
+                ? "—"
+                : formatCOP(gananciaRealMes)}
+            </strong>
+            <span>
+              {loading || gananciaRealMes === null
+                ? "Ganancia bruta − gastos"
+                : gananciaRealMes >= 0
+                  ? "Utilidad neta disponible"
+                  : "Déficit del período"}
+            </span>
+          </div>
+        </div>
+        {!loading && gastosError && (
+          <p className="real-profit-note">
+            No pudimos consultar los gastos del mes: {gastosError}
+          </p>
+        )}
+      </section>
 
       {!loading &&
         resumen &&

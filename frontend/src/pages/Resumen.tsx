@@ -10,12 +10,18 @@ import {
   Files,
   BellRing,
   Download,
+  TrendingUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import CalendarioOperativo from "@/components/resumen/CalendarioOperativo";
 import { resumenService, type CarteraResumen } from "@/services/resumenService";
 import { gastosService } from "@/services/gastosService";
+import {
+  rentabilidadService,
+  roundMoney,
+  type DatosRentabilidadPeriodo,
+} from "@/services/rentabilidadService";
 import { catalogoQrService } from "@/services/catalogoQrService";
 import { formatCOP } from "@/lib/cartera";
 import type {
@@ -29,6 +35,7 @@ type Results = {
   remisiones: ServiceResponse<{ recientes: Remision[]; pendientes: number }>;
   alertas: ServiceResponse<{ productos: AlertaStock[]; total: number }>;
   finanzas: ServiceResponse<ResumenFinancieroResult> | null;
+  rentabilidad: ServiceResponse<DatosRentabilidadPeriodo> | null;
 };
 const monthNow = () =>
   new Intl.DateTimeFormat("sv-SE", {
@@ -74,10 +81,13 @@ export default function Resumen() {
       admin
         ? safe(gastosService.resumenFinancieroMensual(current + "-01"))
         : Promise.resolve(null),
+      admin
+        ? safe(rentabilidadService.obtenerRentabilidadPeriodo(current))
+        : Promise.resolve(null),
       catalogoQrService.contarPedidosPendientes().catch(() => 0),
-    ]).then(([cartera, remisiones, alertas, finanzas, pendQr]) => {
+    ]).then(([cartera, remisiones, alertas, finanzas, rentabilidad, pendQr]) => {
       if (live) {
-        setResult({ cartera, remisiones, alertas, finanzas });
+        setResult({ cartera, remisiones, alertas, finanzas, rentabilidad });
         setPendientesQr(pendQr);
         setUpdated(new Date());
         setLoading(false);
@@ -90,7 +100,14 @@ export default function Resumen() {
   const c = result?.cartera.data,
     r = result?.remisiones.data,
     a = result?.alertas.data,
-    f = result?.finanzas?.data;
+    f = result?.finanzas?.data,
+    rent = result?.rentabilidad?.data;
+  const gananciaBrutaMes = rent?.resumen.ganancia_bruta_confirmada;
+  const totalGastosMes = f?.total_gastos;
+  const gananciaRealMes =
+    typeof gananciaBrutaMes === "number" && typeof totalGastosMes === "number"
+      ? roundMoney(gananciaBrutaMes - totalGastosMes)
+      : null;
   const retry = () => setAttempt((x) => x + 1);
   async function descargarRespaldo() {
     if (exporting) return;
@@ -238,6 +255,108 @@ export default function Resumen() {
           </span>
         </Link>
       </div>
+      {admin && (
+        <section
+          className="real-profit-card"
+          aria-label={`Ganancia real del mes ${month}`}
+        >
+          <div className="real-profit-head">
+            <div className="real-profit-title">
+              <i className="overview-stat-icon">
+                <TrendingUp size={20} />
+              </i>
+              <div>
+                <span className="eyebrow">RESULTADO REAL · {month}</span>
+                <h2>Ganancia real del mes</h2>
+              </div>
+            </div>
+            <div className="real-profit-links">
+              <Link className="ledger-link" to={`/rentabilidad?mes=${month}`}>
+                Ver rentabilidad <ArrowUpRight size={14} />
+              </Link>
+              <Link className="ledger-link" to={`/finanzas?mes=${month}`}>
+                Ver gastos <ArrowUpRight size={14} />
+              </Link>
+            </div>
+          </div>
+          {result?.rentabilidad?.error && result?.finanzas?.error ? (
+            <BlockError
+              text="No pudimos calcular la ganancia real del mes."
+              retry={retry}
+            />
+          ) : (
+            <div className="real-profit-grid">
+              <div className="real-profit-item">
+                <small>Ganancia bruta del mes</small>
+                <strong>
+                  {loading || typeof gananciaBrutaMes !== "number"
+                    ? "—"
+                    : formatCOP(gananciaBrutaMes)}
+                </strong>
+                <span>Ventas sin IVA − costo de llegada</span>
+              </div>
+              <span className="real-profit-op" aria-hidden="true">
+                −
+              </span>
+              <div className="real-profit-item">
+                <small>Total de gastos del mes</small>
+                <strong className="real-profit-expense">
+                  {loading || typeof totalGastosMes !== "number"
+                    ? "—"
+                    : formatCOP(totalGastosMes)}
+                </strong>
+                <span>Gastos operativos registrados</span>
+              </div>
+              <span className="real-profit-op" aria-hidden="true">
+                =
+              </span>
+              <div
+                className={`real-profit-item real-profit-total ${
+                  gananciaRealMes === null
+                    ? ""
+                    : gananciaRealMes >= 0
+                      ? "is-pos"
+                      : "is-neg"
+                }`}
+              >
+                <small>Ganancia real del mes</small>
+                <strong>
+                  {loading || gananciaRealMes === null
+                    ? "—"
+                    : formatCOP(gananciaRealMes)}
+                </strong>
+                <span>
+                  {loading || gananciaRealMes === null
+                    ? "Ganancia bruta − gastos"
+                    : gananciaRealMes >= 0
+                      ? "Utilidad neta disponible"
+                      : "Déficit del período"}
+                </span>
+              </div>
+            </div>
+          )}
+          {!loading && result?.rentabilidad?.error && !result?.finanzas?.error && (
+            <p className="real-profit-note">
+              No se pudo cargar la ganancia bruta:{" "}
+              {result.rentabilidad.error}
+            </p>
+          )}
+          {!loading &&
+            rent &&
+            rent.resumen.remisiones_con_costo_incompleto > 0 && (
+              <p className="real-profit-note">
+                Hay {rent.resumen.remisiones_con_costo_incompleto}{" "}
+                {rent.resumen.remisiones_con_costo_incompleto === 1
+                  ? "remisión sin costo de llegada completo"
+                  : "remisiones sin costo de llegada completo"}
+                .{" "}
+                <Link className="ledger-link" to={`/rentabilidad?mes=${month}`}>
+                  Completar costos
+                </Link>
+              </p>
+            )}
+        </section>
+      )}
       {result?.finanzas?.error && (
         <BlockError
           text="Las ventas del mes no están disponibles."
@@ -415,8 +534,8 @@ export default function Resumen() {
           ? "Consultando información…"
           : `Consulta realizada a las ${updated?.toLocaleTimeString("es-CO") ?? "—"}.`}{" "}
         Los datos corresponden a los registros visibles para tu cuenta. Cartera
-        y alertas muestran su estado actual; las ventas corresponden al mes
-        indicado.
+        y alertas muestran su estado actual; las ventas, gastos y ganancia real
+        corresponden al mes indicado.
       </p>
     </>
   );
