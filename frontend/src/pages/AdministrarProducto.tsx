@@ -28,6 +28,7 @@ const categorias = [
   "Equipos",
   "Plantas",
   "Hamsters",
+  "Acuarios Importados",
 ];
 const origenes = ["Nacional", "Importado"];
 
@@ -53,6 +54,8 @@ function perteneceAFamiliaCategoria(
   if (sel === "equipos") return prod.includes("equipo");
   if (sel === "plantas") return prod.includes("planta");
   if (sel === "hamsters") return prod.includes("hamster");
+  if (sel === "acuarios importados")
+    return prod.includes("acuario") && prod.includes("importad");
   return false;
 }
 
@@ -64,7 +67,8 @@ function baseInicialPorCategoria(categoriaSeleccionada: string): number {
   if (sel.includes("equipo")) return 400;
   if (sel.includes("planta")) return 500;
   if (sel.includes("hamster")) return 600;
-  return 700;
+  if (sel.includes("acuario")) return 700;
+  return 800;
 }
 
 function calcularSiguienteSkuPorCategoria(

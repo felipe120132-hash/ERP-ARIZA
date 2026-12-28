@@ -32,7 +32,7 @@ async function save(page: Page) {
 }
 test("crear producto registra ingreso inicial por RPC y muestra acceso a ajustes", async ({ page }) => {
   const data = await setup(page);
-  await expect(page.locator("#producto-categoria option:not([disabled])")).toHaveText(["Comida", "Liquidos", "Accesorios", "Equipos", "Plantas", "Hamsters"]);
+  await expect(page.locator("#producto-categoria option:not([disabled])")).toHaveText(["Comida", "Liquidos", "Accesorios", "Equipos", "Plantas", "Hamsters", "Acuarios Importados"]);
   await expect(page.locator("#producto-origen option:not([disabled])")).toHaveText(["Nacional", "Importado"]);
   await save(page);
   await expect(page).toHaveURL(/productos\/.+\/editar/);
