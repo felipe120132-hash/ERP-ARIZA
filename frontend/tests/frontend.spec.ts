@@ -214,3 +214,57 @@ test("error de catálogo permite reintento", async ({ page }) => {
     page.getByRole("button", { name: "Volver a intentar" }),
   ).toBeVisible();
 });
+test("catálogo: ordenar por SKU, nombre, precio y stock", async ({ page }) => {
+  await mock(page);
+  await page.goto("/catalogo");
+  const cards = page.getByRole("article");
+  await expect(cards.first()).toContainText("AR-0");
+
+  await page.getByLabel("Ordenar por", { exact: true }).click();
+  await page.getByRole("option", { name: "Precio: mayor a menor", exact: true }).click();
+  await expect(cards.first()).toContainText("AR-13");
+  await expect(page).toHaveURL(/orden=precio_desc/);
+
+  await page.reload();
+  await expect(cards.first()).toContainText("AR-13");
+
+  await page.getByLabel("Ordenar por", { exact: true }).click();
+  await page.getByRole("option", { name: "Nombre (A–Z)", exact: true }).click();
+  await expect(cards.first()).toContainText("Café de origen");
+
+  await page.getByLabel("Ordenar por", { exact: true }).click();
+  await page.getByRole("option", { name: "Stock: mayor a menor", exact: true }).click();
+  await expect(cards.first()).toContainText("AR-13");
+
+  await page.getByLabel("Ordenar por", { exact: true }).click();
+  await page.getByRole("option", { name: "SKU (mayor a menor)", exact: true }).click();
+  await expect(cards.first()).toContainText("AR-13");
+
+  await page.getByRole("button", { name: "Limpiar filtros" }).click();
+  await expect(cards.first()).toContainText("AR-0");
+  await expect(page).not.toHaveURL(/orden=/);
+});
+test("catálogo: organizador personalizado tipo playlist guarda orden por RPC", async ({
+  page,
+}) => {
+  await mock(page, { role: "ADMIN" });
+  const rpcCalls: string[][] = [];
+  await page.route("**/rest/v1/rpc/guardar_orden_catalogo", async (route) => {
+    const body = route.request().postDataJSON();
+    rpcCalls.push(body.p_orden_ids);
+    await route.fulfill({ json: { actualizados: body.p_orden_ids.length } });
+  });
+  await page.goto("/catalogo");
+  await page.getByRole("button", { name: "Organizar orden" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Organizar catálogo" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Mover Producto 1 al inicio" }).click();
+  await expect(page.getByText("2 posiciones modificadas")).toBeVisible();
+  await page.getByRole("button", { name: "Guardar orden" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Organizar catálogo" }),
+  ).toHaveCount(0);
+  expect(rpcCalls).toHaveLength(1);
+  expect(rpcCalls[0][0]).toBe("22222222-2222-4222-8222-000000000001");
+});

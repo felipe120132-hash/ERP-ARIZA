@@ -1,4 +1,5 @@
 import Carrito from "@/components/Carrito";
+import OrdenarCatalogoModal from "@/components/OrdenarCatalogoModal";
 import { usePedido } from "@/context/PedidoContext";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -9,6 +10,7 @@ import {
   RefreshCw,
   ArrowUpRight,
   SlidersHorizontal,
+  ArrowUpDown,
   LayoutGrid,
   List,
   X,
@@ -36,7 +38,13 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { useCatalogo } from "@/hooks/useCatalogo";
-import { filterProducts, money } from "@/lib/catalog";
+import {
+  CATALOG_SORT_OPTIONS,
+  filterProducts,
+  money,
+  parseCatalogSort,
+  sortProducts,
+} from "@/lib/catalog";
 import type { AlertaStock, Producto } from "@/types/schemas";
 const labels = {
   ROJO: "Stock crítico",
@@ -109,13 +117,20 @@ export default function Catalogo() {
   const search = params.get("q") ?? "",
     category = params.get("categoria") ?? "all",
     origin = params.get("origen") ?? "all",
+    sort = parseCatalogSort(params.get("orden")),
     price = params.get("precio") === "distribuidor" ? "distribuidor" : "tienda";
   const [view, setView] = useState<"grid" | "list">("grid"),
-    [selected, setSelected] = useState<string | null>(null);
+    [selected, setSelected] = useState<string | null>(null),
+    [orderOpen, setOrderOpen] = useState(false);
   const deferred = useDeferredValue(search);
   const filtered = useMemo(
-    () => filterProducts(products, deferred, category, origin),
-    [products, deferred, category, origin],
+    () =>
+      sortProducts(
+        filterProducts(products, deferred, category, origin),
+        sort,
+        price,
+      ),
+    [products, deferred, category, origin, sort, price],
   );
   const alertMap = useMemo(
     () => new Map(alerts.map((alert) => [alert.id, alert])),
@@ -138,7 +153,12 @@ export default function Catalogo() {
     setParams(
       (previous) => {
         const next = new URLSearchParams(previous);
-        if (!value || value === "all") next.delete(key);
+        if (
+          !value ||
+          value === "all" ||
+          (key === "orden" && value === "personalizado")
+        )
+          next.delete(key);
         else next.set(key, value);
         if (key !== "pagina") next.delete("pagina");
         return next;
@@ -160,9 +180,19 @@ export default function Catalogo() {
         </div>
         <div className="receipt-tools">
           {perfil?.rol === "ADMIN" && (
-            <Button asChild variant="outline">
-              <Link to="/productos">Administrar productos</Link>
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                disabled={loading || products.length < 2}
+                onClick={() => setOrderOpen(true)}
+              >
+                <ArrowUpDown size={16} />
+                Organizar orden
+              </Button>
+              <Button asChild variant="outline">
+                <Link to="/productos">Administrar productos</Link>
+              </Button>
+            </>
           )}
           <Button
             variant="outline"
@@ -278,6 +308,12 @@ export default function Catalogo() {
                 ...origins.map((value) => ({ value, label: value })),
               ]}
             />
+            <FilterSelect
+              label="Ordenar por"
+              value={sort}
+              onChange={(value) => change("orden", value)}
+              options={CATALOG_SORT_OPTIONS}
+            />
             <div className="view-toggle">
               <Button
                 aria-label="Vista de tarjetas"
@@ -299,7 +335,10 @@ export default function Catalogo() {
               </Button>
             </div>
           </div>
-          {(search || category !== "all" || origin !== "all") && (
+          {(search ||
+            category !== "all" ||
+            origin !== "all" ||
+            sort !== "personalizado") && (
             <div className="filter-summary">
               <SlidersHorizontal size={14} />
               <span>{filtered.length} resultados</span>
@@ -519,6 +558,18 @@ export default function Catalogo() {
           )}
         </SheetContent>
       </Sheet>
+      {perfil?.rol === "ADMIN" && (
+        <OrdenarCatalogoModal
+          open={orderOpen}
+          onOpenChange={setOrderOpen}
+          products={products}
+          images={images}
+          onSaved={() => {
+            change("orden", "personalizado");
+            void reload();
+          }}
+        />
+      )}
     </>
   );
 }

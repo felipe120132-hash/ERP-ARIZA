@@ -100,4 +100,44 @@ export const productosService = {
       return { data: null, error: parsearErrorSupabase(err) };
     }
   },
+
+  /**
+   * Guarda el orden personalizado del catálogo en bloque (solo ADMIN).
+   */
+  async guardarOrdenCatalogo(
+    ordenIds: string[],
+  ): Promise<ServiceResponse<{ actualizados: number }>> {
+    try {
+      const { data, error } = await supabase.rpc("guardar_orden_catalogo", {
+        p_orden_ids: ordenIds,
+      });
+
+      if (error) {
+        const msg = String(error.message ?? "");
+        const code = String((error as { code?: string }).code ?? "");
+        if (
+          code === "PGRST202" ||
+          code === "42883" ||
+          msg.includes("guardar_orden_catalogo")
+        ) {
+          return {
+            data: null,
+            error:
+              "Aún falta aplicar la migración 013_orden_catalogo_productos.sql en Supabase para guardar el orden personalizado.",
+          };
+        }
+        return { data: null, error: parsearErrorSupabase(error) };
+      }
+
+      const parsed = z
+        .object({ actualizados: z.number().int().nonnegative() })
+        .safeParse(data);
+      if (!parsed.success) {
+        return { data: { actualizados: ordenIds.length }, error: null };
+      }
+      return { data: parsed.data, error: null };
+    } catch (err) {
+      return { data: null, error: parsearErrorSupabase(err) };
+    }
+  },
 };

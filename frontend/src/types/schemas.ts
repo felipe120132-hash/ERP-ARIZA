@@ -37,6 +37,7 @@ export const productoSchema = z.object({
   imagen_path: z.string().nullable(),
   stock_actual: z.number().nonnegative(),
   stock_minimo: z.number().nonnegative(),
+  orden_catalogo: z.number().int().nullable().optional(),
   activo: z.boolean(),
   created_at: z.coerce.date(),
   updated_at: z.coerce.date(),
